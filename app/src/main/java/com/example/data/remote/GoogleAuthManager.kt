@@ -33,7 +33,15 @@ object GoogleAuthManager {
     private const val TAG = "Auth"
     const val BOOTSTRAPPED_ADMIN_EMAIL = "vishusammu2@gmail.com"
 
-    fun authStateFlow(auth: FirebaseAuth = Firebase.auth): Flow<FirebaseUser?> = callbackFlow {
+    fun authStateFlow(
+        authProvider: () -> FirebaseAuth? = { runCatching { Firebase.auth }.getOrNull() }
+    ): Flow<FirebaseUser?> = callbackFlow {
+        val auth = authProvider()
+        if (auth == null) {
+            trySend(null)
+            close()
+            return@callbackFlow
+        }
         val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
             trySend(firebaseAuth.currentUser)
         }

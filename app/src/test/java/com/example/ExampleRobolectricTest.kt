@@ -16,7 +16,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [36], qualifiers = "w411dp-h915dp")
 class ExampleRobolectricTest {
 
     @get:Rule
@@ -30,17 +30,25 @@ class ExampleRobolectricTest {
 
     @Test
     fun dashboard_and_assistant_cuj_works_end_to_end() {
-        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+        composeRule.mainClock.advanceTimeBy(500L)
         composeRule.onNodeWithTag("neural_core_sphere").assertIsDisplayed()
 
         // Tap Neural Core to navigate to Assistant screen
         composeRule.onNodeWithTag("neural_core_sphere").performClick()
-        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(500L)
 
         // Verify input & send Kannada/Uttara Kannada message
         composeRule.onNodeWithTag("chat_input_field").performTextInput("ಎಂಥಾ ಮಾರಾಯ್ರೆ")
         composeRule.onNodeWithTag("send_chat_button").performClick()
-        composeRule.waitForIdle()
+
+        // Wait for async Room DB insert + StateFlow recomposition
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.onAllNodes(
+                androidx.compose.ui.test.hasText("ಎಂಥಾ ಮಾರಾಯ್ರೆ")
+            ).fetchSemanticsNodes().isNotEmpty()
+        }
 
         // Verify user message is displayed and screen remains responsive
         composeRule.onNodeWithText("ಎಂಥಾ ಮಾರಾಯ್ರೆ").assertIsDisplayed()

@@ -23,6 +23,7 @@ import com.example.domain.rewards.ConsentRecord
 import com.example.domain.rewards.RewardSubmission
 import com.example.domain.rewards.RewardVerificationState
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
@@ -84,17 +85,49 @@ data class AdminCloudSnapshot(
  * - Cross-device & post-reinstall data hydration.
  */
 class FirestoreCustomerRepository(
-    private val db: FirebaseFirestore,
-    private val auth: FirebaseAuth = Firebase.auth
+    private val dbProvider: () -> FirebaseFirestore?,
+    private val authProvider: () -> FirebaseAuth?
 ) {
+    constructor(
+        db: FirebaseFirestore,
+        auth: FirebaseAuth = Firebase.auth
+    ) : this(dbProvider = { db }, authProvider = { auth })
+
     constructor(context: Context) : this(
-        db = FirebaseFirestore.getInstance(
-            context.applicationContext.getString(R.string.firestore_database_id)
-        )
+        dbProvider = {
+            val appCtx = context.applicationContext
+            if (FirebaseApp.getApps(appCtx).isEmpty()) {
+                runCatching { FirebaseApp.initializeApp(appCtx) }
+            }
+            if (FirebaseApp.getApps(appCtx).isNotEmpty()) {
+                runCatching {
+                    FirebaseFirestore.getInstance(appCtx.getString(R.string.firestore_database_id))
+                }.getOrNull()
+            } else {
+                null
+            }
+        },
+        authProvider = {
+            val appCtx = context.applicationContext
+            if (FirebaseApp.getApps(appCtx).isEmpty()) {
+                runCatching { FirebaseApp.initializeApp(appCtx) }
+            }
+            if (FirebaseApp.getApps(appCtx).isNotEmpty()) {
+                runCatching { Firebase.auth }.getOrNull()
+            } else {
+                null
+            }
+        }
     )
 
+    private val db: FirebaseFirestore
+        get() = dbProvider() ?: throw IllegalStateException("Firebase Firestore is not initialized.")
+
+    private val auth: FirebaseAuth?
+        get() = authProvider()
+
     private fun requireUserId(): String {
-        return auth.currentUser?.uid?.takeIf { it.isNotBlank() }
+        return auth?.currentUser?.uid?.takeIf { it.isNotBlank() }
             ?: throw IllegalStateException("Google Sign-In required before accessing cloud customer database.")
     }
 
@@ -192,14 +225,15 @@ class FirestoreCustomerRepository(
     }
 
     fun observeCustomerAuditLogs(userId: String): Flow<List<AuditLogEntry>> = flow {
-        val uid = auth.currentUser?.uid
-        if (uid.isNullOrBlank() || uid != userId) {
+        val firestore = dbProvider()
+        val uid = auth?.currentUser?.uid
+        if (firestore == null || uid.isNullOrBlank() || uid != userId) {
             emit(emptyList())
             return@flow
         }
         val path = "customers/$uid/audit_logs"
         emitAll(
-            db.collection("customers").document(uid).collection("audit_logs")
+            firestore.collection("customers").document(uid).collection("audit_logs")
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .limit(100)
                 .snapshots()
@@ -210,7 +244,7 @@ class FirestoreCustomerRepository(
                         .firstOrNull()
                     if (firestoreError == null && error is CancellationException) throw error
                     val toLog = firestoreError ?: (error as? Exception)
-                    if (toLog != null && auth.currentUser?.uid == uid) {
+                    if (toLog != null && auth?.currentUser?.uid == uid) {
                         handleFirestoreError(toLog, OperationType.LIST, path)
                     }
                     throw error
@@ -367,7 +401,7 @@ class FirestoreCustomerRepository(
     }
 
     suspend fun syncRewardSubmission(submission: RewardSubmission): Result<Unit> {
-        val uid = auth.currentUser?.uid?.takeIf { it.isNotBlank() }
+        val uid = auth?.currentUser?.uid?.takeIf { it.isNotBlank() }
             ?: return Result.failure(IllegalStateException("Google Sign-In required before syncing reward submissions."))
         val docPath = "customers/$uid/reward_submissions/${submission.submissionId}"
         return try {
@@ -399,7 +433,7 @@ class FirestoreCustomerRepository(
     }
 
     suspend fun syncConsentRecord(record: ConsentRecord): Result<Unit> {
-        val uid = auth.currentUser?.uid?.takeIf { it.isNotBlank() }
+        val uid = auth?.currentUser?.uid?.takeIf { it.isNotBlank() }
             ?: return Result.failure(IllegalStateException("Google Sign-In required before syncing consent records."))
         val docPath = "customers/$uid/consent_records/${record.consentId}"
         return try {
@@ -440,7 +474,7 @@ class FirestoreCustomerRepository(
     }
 
     suspend fun deleteCloudConsentRecord(consentId: String): Result<Unit> {
-        val uid = auth.currentUser?.uid?.takeIf { it.isNotBlank() }
+        val uid = auth?.currentUser?.uid?.takeIf { it.isNotBlank() }
             ?: return Result.failure(IllegalStateException("Google Sign-In required before deleting cloud consent records."))
         val docPath = "customers/$uid/consent_records/$consentId"
         return try {
@@ -465,7 +499,7 @@ class FirestoreCustomerRepository(
         beforeState: String? = null,
         afterState: String? = null
     ): Result<AuditLogEntry> {
-        val uid = auth.currentUser?.uid?.takeIf { it.isNotBlank() }
+        val uid = auth?.currentUser?.uid?.takeIf { it.isNotBlank() }
             ?: return Result.failure(IllegalStateException("Unauthenticated cloud audit log write skipped."))
         val targetUid = userId.takeIf { it.isNotBlank() } ?: uid
         val logId = "AUD-${UUID.randomUUID().toString().take(10).uppercase(Locale.US)}"
@@ -542,7 +576,7 @@ class FirestoreCustomerRepository(
     }
 
     suspend fun fetchAdminGlobalSnapshot(): Result<AdminCloudSnapshot> {
-        val currentUser = auth.currentUser
+        val currentUser = auth?.currentUser
         if (!GoogleAuthManager.isVerifiedAdmin(currentUser)) {
             return Result.failure(SecurityException("Access denied: Verified administrator account required."))
         }

@@ -16,5 +16,12 @@
 local.properties
 .env
 debug.keystore
+debug.keystore.base64
+*.jks
+*.keystore
+*.apk
+.aistudio/
+.build-outputs/
+dist/
+app/google-services.json
 *-debug.log
-
