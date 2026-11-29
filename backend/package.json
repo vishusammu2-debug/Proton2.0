@@ -1,0 +1,14 @@
+{
+  "name": "proton-2-backend",
+  "version": "2.0.0",
+  "description": "Secure reference backend for PROTON 2.0 (Gemini proxy, OTP rate-limiting, server-side trial enforcement, UPI webhook verification)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^8.0.0"
+  }
+}

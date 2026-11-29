@@ -1,0 +1,371 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Bootstrapped Admin with verified email OR trusted /admins/{uid} document
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'vishusammu2@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidCustomerProfile(data, expectedUid) {
+      return data.userId == expectedUid &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+             data.maskedEmail is string && data.maskedEmail.size() >= 3 && data.maskedEmail.size() <= 140 &&
+             data.maskedPhone is string && data.maskedPhone.size() <= 40 &&
+             data.verificationStatus is string && data.verificationStatus.size() >= 3 && data.verificationStatus.size() <= 60 &&
+             data.accountStatus in ['ACTIVE', 'ANONYMIZED_CLOSED', 'SUSPENDED'] &&
+             data.premiumActive is bool &&
+             data.retentionHold is bool &&
+             isValidTimestamp(data.registrationAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPayoutDestination(data, expectedUid) {
+      return data.userId == expectedUid &&
+             data.methodType in ['UPI', 'BANK_IMPS'] &&
+             data.accountHolderName is string && data.accountHolderName.size() >= 2 && data.accountHolderName.size() <= 100 &&
+             data.maskedAccountOrUpi is string && data.maskedAccountOrUpi.size() >= 3 && data.maskedAccountOrUpi.size() <= 80 &&
+             data.maskedUpiId is string && data.maskedUpiId.size() <= 80 &&
+             (!('ifscCode' in data) || (data.ifscCode is string && data.ifscCode.size() <= 20)) &&
+             data.maskedMobileNumber is string && data.maskedMobileNumber.size() <= 40 &&
+             data.mobileVerified is bool &&
+             data.encryptedPayload is string && data.encryptedPayload.size() >= 10 && data.encryptedPayload.size() <= 2048 &&
+             data.kycAttested is bool &&
+             data.adultOrGuardianConfirmed is bool &&
+             data.verificationStatus in ['UNVERIFIED_KYC_REQUIRED', 'PENDING_PROVIDER_CHECK', 'VERIFIED'] &&
+             data.verificationNote is string && data.verificationNote.size() <= 400 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDataSale(data, expectedUid) {
+      return data.userId == expectedUid &&
+             data.idempotencyKey is string && data.idempotencyKey.size() >= 4 && data.idempotencyKey.size() <= 128 &&
+             data.operatorId in ['AIRTEL', 'JIO', 'VI', 'BSNL', 'OTHER'] &&
+             data.planCategory in ['FIXED_QUOTA', 'UNLIMITED_PLAN'] &&
+             data.dataMb is int && data.dataMb > 0 && data.dataMb <= 1048576 &&
+             data.grossPaise is int && data.grossPaise > 0 && data.grossPaise <= 100000000 &&
+             data.customerSharePaise is int && data.customerSharePaise >= 0 &&
+             data.platformCommissionPaise is int && data.platformCommissionPaise >= 0 &&
+             data.splitApplied is bool &&
+             data.serverVerified is bool &&
+             (!data.splitApplied || (data.customerSharePaise + data.platformCommissionPaise == data.grossPaise)) &&
+             (!('operatorRefId' in data) || (data.operatorRefId is string && data.operatorRefId.size() <= 128)) &&
+             data.status in ['INITIATED', 'OPERATOR_TRANSFER_PENDING', 'VERIFIED_SUCCESS', 'FAILED', 'REVERSED'] &&
+             data.ownerSettlementStatus in ['UNVERIFIED_AUTHORIZATION_REQUIRED', 'HELD_IN_ESCROW', 'SETTLED'] &&
+             data.statusNote is string && data.statusNote.size() <= 400 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWithdrawal(data, expectedUid) {
+      return data.userId == expectedUid &&
+             data.idempotencyKey is string && data.idempotencyKey.size() >= 4 && data.idempotencyKey.size() <= 128 &&
+             data.destinationId is string && data.destinationId.size() >= 4 && data.destinationId.size() <= 128 &&
+             data.methodType in ['UPI', 'BANK_IMPS'] &&
+             data.maskedDestination is string && data.maskedDestination.size() >= 3 && data.maskedDestination.size() <= 100 &&
+             data.amountPaise is int && data.amountPaise >= 20000 && data.amountPaise <= 10000000 &&
+             data.workflowStep is int && data.workflowStep >= 1 && data.workflowStep <= 10 &&
+             data.status in ['PROCESSING', 'PENDING', 'SUCCESSFUL', 'FAILED', 'REVERSED'] &&
+             data.providerStatusMessage is string && data.providerStatusMessage.size() <= 400 &&
+             data.estimatedResolutionText is string && data.estimatedResolutionText.size() <= 200 &&
+             (!('providerReferenceId' in data) || (data.providerReferenceId is string && data.providerReferenceId.size() <= 128)) &&
+             data.retryCount is int && data.retryCount >= 0 && data.retryCount <= 5 &&
+             data.maxRetries is int && data.maxRetries >= 1 && data.maxRetries <= 5 &&
+             data.retryableFailure is bool &&
+             (!('failureCode' in data) || (data.failureCode is string && data.failureCode.size() <= 80)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLedgerEntry(data, expectedUid) {
+      return data.userId == expectedUid &&
+             data.transactionRefId is string && data.transactionRefId.size() >= 2 && data.transactionRefId.size() <= 128 &&
+             data.accountCode is string && data.accountCode.size() >= 3 && data.accountCode.size() <= 128 &&
+             data.side in ['DEBIT', 'CREDIT'] &&
+             data.amountPaise is int && data.amountPaise > 0 && data.amountPaise <= 100000000 &&
+             data.currency == 'INR' &&
+             data.description is string && data.description.size() <= 300 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAuditLog(data, expectedUid) {
+      return data.userId == expectedUid &&
+             data.actorUid == request.auth.uid &&
+             data.actionType is string && data.actionType.size() >= 3 && data.actionType.size() <= 80 &&
+             data.entityType is string && data.entityType.size() >= 2 && data.entityType.size() <= 80 &&
+             data.entityId is string && data.entityId.size() >= 1 && data.entityId.size() <= 128 &&
+             data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 400 &&
+             (!('beforeState' in data) || (data.beforeState is string && data.beforeState.size() <= 400)) &&
+             (!('afterState' in data) || (data.afterState is string && data.afterState.size() <= 400)) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidSupportTicket(data, expectedUid) {
+      return data.userId == expectedUid &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 80 &&
+             (!('relatedTxId' in data) || (data.relatedTxId is string && data.relatedTxId.size() <= 128)) &&
+             data.subject is string && data.subject.size() >= 4 && data.subject.size() <= 160 &&
+             data.description is string && data.description.size() >= 10 && data.description.size() <= 1500 &&
+             data.status in ['LOCAL_DRAFT_PENDING_SYNC', 'SUBMITTED', 'IN_REVIEW', 'RESOLVED'] &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // Admins collection (never writable from clients)
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // Permanent Customer Profiles (cannot delete via client; account closure anonymizes PII while preserving retention)
+    match /customers/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'maskedEmail', 'maskedPhone', 'verificationStatus', 'accountStatus', 'premiumActive', 'retentionHold', 'registrationAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'maskedEmail', 'maskedPhone', 'verificationStatus', 'accountStatus', 'premiumActive', 'retentionHold', 'registrationAt', 'updatedAt']) &&
+                       incoming().premiumActive == false &&
+                       incoming().accountStatus == 'ACTIVE' &&
+                       isValidCustomerProfile(incoming(), userId);
+
+      allow update: if isValidId(userId) &&
+                       isValidCustomerProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().registrationAt == existing().registrationAt && (
+                         isAdmin() ||
+                         (
+                           isOwner(userId) &&
+                           incoming().premiumActive == existing().premiumActive &&
+                           incoming().retentionHold == existing().retentionHold &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'maskedEmail', 'maskedPhone', 'accountStatus', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if false;
+
+      // Encrypted Payout Destinations (owner cannot self-mark VERIFIED)
+      match /payout_destinations/{destinationId} {
+        allow get: if isValidId(userId) && isValidId(destinationId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+        allow create: if isValidId(userId) && isValidId(destinationId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'methodType', 'accountHolderName', 'maskedAccountOrUpi', 'maskedUpiId', 'maskedMobileNumber', 'mobileVerified', 'encryptedPayload', 'kycAttested', 'adultOrGuardianConfirmed', 'verificationStatus', 'verificationNote', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'methodType', 'accountHolderName', 'maskedAccountOrUpi', 'maskedUpiId', 'ifscCode', 'maskedMobileNumber', 'mobileVerified', 'encryptedPayload', 'kycAttested', 'adultOrGuardianConfirmed', 'verificationStatus', 'verificationNote', 'createdAt', 'updatedAt']) &&
+                         incoming().verificationStatus in ['UNVERIFIED_KYC_REQUIRED', 'PENDING_PROVIDER_CHECK'] &&
+                         isValidPayoutDestination(incoming(), userId);
+
+        allow update: if isValidId(userId) && isValidId(destinationId) &&
+                         isValidPayoutDestination(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt && (
+                           isAdmin() ||
+                           (
+                             isOwner(userId) &&
+                             incoming().verificationStatus in ['UNVERIFIED_KYC_REQUIRED', 'PENDING_PROVIDER_CHECK'] &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['methodType', 'accountHolderName', 'maskedAccountOrUpi', 'maskedUpiId', 'ifscCode', 'maskedMobileNumber', 'mobileVerified', 'encryptedPayload', 'kycAttested', 'adultOrGuardianConfirmed', 'verificationStatus', 'verificationNote', 'updatedAt'])
+                           )
+                         );
+
+        allow delete: if isValidId(userId) && isValidId(destinationId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Data Sale Transactions (immutable financial retention; non-deletable)
+      match /data_sales/{transactionId} {
+        allow get: if isValidId(userId) && isValidId(transactionId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+        allow create: if isValidId(userId) && isValidId(transactionId) &&
+                         (isOwner(userId) || isAdmin()) &&
+                         incoming().keys().hasAll(['userId', 'idempotencyKey', 'operatorId', 'planCategory', 'dataMb', 'grossPaise', 'customerSharePaise', 'platformCommissionPaise', 'splitApplied', 'serverVerified', 'status', 'ownerSettlementStatus', 'statusNote', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'idempotencyKey', 'operatorId', 'planCategory', 'dataMb', 'grossPaise', 'customerSharePaise', 'platformCommissionPaise', 'splitApplied', 'serverVerified', 'operatorRefId', 'status', 'ownerSettlementStatus', 'statusNote', 'createdAt', 'updatedAt']) &&
+                         (isAdmin() || (incoming().serverVerified == false && incoming().splitApplied == false && incoming().status in ['INITIATED', 'OPERATOR_TRANSFER_PENDING', 'FAILED'])) &&
+                         isValidDataSale(incoming(), userId);
+
+        allow update: if isValidId(userId) && isValidId(transactionId) &&
+                         isAdmin() &&
+                         isValidDataSale(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().idempotencyKey == existing().idempotencyKey &&
+                         incoming().createdAt == existing().createdAt;
+
+        allow delete: if false;
+      }
+
+      // Automatic Full-Sweep Withdrawals (enforces >= ₹200 / 20000 paise minimum, terminal locking, and non-deletion)
+      match /withdrawals/{withdrawalId} {
+        allow get: if isValidId(userId) && isValidId(withdrawalId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+        allow create: if isValidId(userId) && isValidId(withdrawalId) &&
+                         (isOwner(userId) || isAdmin()) &&
+                         incoming().keys().hasAll(['userId', 'idempotencyKey', 'destinationId', 'methodType', 'maskedDestination', 'amountPaise', 'workflowStep', 'status', 'providerStatusMessage', 'estimatedResolutionText', 'retryCount', 'maxRetries', 'retryableFailure', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'idempotencyKey', 'destinationId', 'methodType', 'maskedDestination', 'amountPaise', 'workflowStep', 'status', 'providerStatusMessage', 'estimatedResolutionText', 'providerReferenceId', 'retryCount', 'maxRetries', 'retryableFailure', 'failureCode', 'createdAt', 'updatedAt']) &&
+                         incoming().status in ['PROCESSING', 'PENDING'] &&
+                         incoming().retryCount == 0 &&
+                         isValidWithdrawal(incoming(), userId);
+
+        allow update: if isValidId(userId) && isValidId(withdrawalId) &&
+                         isValidWithdrawal(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().amountPaise == existing().amountPaise &&
+                         incoming().createdAt == existing().createdAt && (
+                           isAdmin() ||
+                           (
+                             isOwner(userId) &&
+                             existing().status == 'FAILED' &&
+                             existing().retryableFailure == true &&
+                             incoming().retryCount == existing().retryCount + 1 &&
+                             incoming().retryCount <= existing().maxRetries &&
+                             incoming().status == 'PROCESSING' &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['idempotencyKey', 'workflowStep', 'status', 'providerStatusMessage', 'retryCount', 'updatedAt'])
+                           )
+                         );
+
+        allow delete: if false;
+      }
+
+      // Append-Only Double-Entry Ledger
+      match /ledger_entries/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+        allow create: if isValidId(userId) && isValidId(entryId) &&
+                         (isOwner(userId) || isAdmin()) &&
+                         incoming().keys().hasAll(['userId', 'transactionRefId', 'accountCode', 'side', 'amountPaise', 'currency', 'description', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'transactionRefId', 'accountCode', 'side', 'amountPaise', 'currency', 'description', 'createdAt']) &&
+                         isValidLedgerEntry(incoming(), userId);
+
+        allow update, delete: if false;
+      }
+
+      // Immutable Compliance & Financial Audit Logs
+      match /audit_logs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+        allow create: if isValidId(userId) && isValidId(logId) &&
+                         (isOwner(userId) || isAdmin()) &&
+                         incoming().keys().hasAll(['userId', 'actorUid', 'actionType', 'entityType', 'entityId', 'summary', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'actorUid', 'actionType', 'entityType', 'entityId', 'summary', 'beforeState', 'afterState', 'createdAt']) &&
+                         isValidAuditLog(incoming(), userId);
+
+        allow update, delete: if false;
+      }
+
+      // Support & Dispute Tickets
+      match /support_tickets/{ticketId} {
+        allow get: if isValidId(userId) && isValidId(ticketId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+        allow create: if isValidId(userId) && isValidId(ticketId) &&
+                         (isOwner(userId) || isAdmin()) &&
+                         incoming().keys().hasAll(['userId', 'category', 'subject', 'description', 'status', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'category', 'relatedTxId', 'subject', 'description', 'status', 'createdAt']) &&
+                         incoming().status in ['LOCAL_DRAFT_PENDING_SYNC', 'SUBMITTED'] &&
+                         isValidSupportTicket(incoming(), userId);
+
+        allow update: if isValidId(userId) && isValidId(ticketId) &&
+                         isAdmin() &&
+                         isValidSupportTicket(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt;
+
+        allow delete: if false;
+      }
+
+      // PROTON AI Data Rewards — Survey Submissions (client can only create PENDING_VERIFICATION with 0 funded balance)
+      match /reward_submissions/{submissionId} {
+        allow get: if isValidId(userId) && isValidId(submissionId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+        allow create: if isValidId(userId) && isValidId(submissionId) &&
+                         isOwner(userId) &&
+                         incoming().userId == userId &&
+                         incoming().idempotencyKey is string && incoming().idempotencyKey.size() >= 4 &&
+                         incoming().campaignId is string && incoming().campaignId.size() >= 2 &&
+                         incoming().verifiedFundedPaise == 0 &&
+                         incoming().verificationState == 'PENDING_VERIFICATION' &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        allow update: if isValidId(userId) && isValidId(submissionId) &&
+                         isAdmin() &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt;
+
+        allow delete: if false;
+      }
+
+      // PROTON AI Data Rewards — Consented Voluntary Information (owner can update/withdraw/delete anytime)
+      match /consent_records/{consentId} {
+        allow get: if isValidId(userId) && isValidId(consentId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+        allow create: if isValidId(userId) && isValidId(consentId) &&
+                         isOwner(userId) &&
+                         incoming().userId == userId &&
+                         incoming().isAdultOrGuardianConfirmed == true &&
+                         incoming().consentGranted is bool &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        allow update: if isValidId(userId) && isValidId(consentId) &&
+                         (isOwner(userId) || isAdmin()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt;
+
+        allow delete: if isValidId(userId) && isValidId(consentId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Collection-Group Read/List strictly for verified Admin Dashboard inspection
+    match /{path=**}/data_sales/{transactionId} {
+      allow get, list: if isAdmin();
+    }
+    match /{path=**}/withdrawals/{withdrawalId} {
+      allow get, list: if isAdmin();
+    }
+    match /{path=**}/audit_logs/{logId} {
+      allow get, list: if isAdmin();
+    }
+    match /{path=**}/reward_submissions/{submissionId} {
+      allow get, list: if isAdmin();
+    }
+  }
+}

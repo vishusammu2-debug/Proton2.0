@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="proton_bg">#05070D</color>
+    <color name="proton_navy">#101827</color>
+    <color name="proton_cyan">#38D9FF</color>
+    <color name="proton_blue">#78DFFF</color>
+    <color name="proton_silver">#C7D2DF</color>
+    <color name="proton_violet">#806BFF</color>
+    <color name="proton_text">#F4F7FA</color>
+    <color name="proton_text_muted">#98A5B5</color>
+</resources>

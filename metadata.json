@@ -1,0 +1,6 @@
+{
+  "name": "PROTON 2.0",
+  "description": "Futuristic Android AI assistant with Floating Neural Core, Gemini AI across 17 Indian languages, Android app launching, NSE/BSE trading education & paper trading, Reels feed, offline mode, and subscription management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

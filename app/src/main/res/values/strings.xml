@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">PROTON 2.0</string>
+    <string name="app_tagline">Neural Core AI • 17 Indian Languages</string>
+    <string name="cd_neural_core">PROTON 2.0 Holographic Neural Core</string>
+    <string name="cd_voice_mic">Activate Voice Command</string>
+    <string name="cd_send_message">Send Message</string>
+    <string name="cd_stop_overlay">Stop Floating Neural Core</string>
+    <string name="firebase_required_notice">Offline Sample Mode: Cloud Gemini responses require enabling Firebase AI Logic.</string>
+    <string name="upi_beneficiary_id">9980536289-1@naviaxis</string>
+    <string name="upi_warning_title">Merchant Verification Required</string>
+    <string name="upi_warning_body">Beneficiary 9980536289-1@naviaxis has not been verified by a live merchant payment gateway yet. Payments cannot be confirmed or Premium activated without backend verification.</string>
+    <string name="trading_disclaimer">Educational analysis &amp; virtual paper trading only. Delayed market data. Not investment advice.</string>
+    <string name="overlay_notification_channel">PROTON Neural Core Overlay</string>
+    <string name="overlay_notification_title">PROTON 2.0 Neural Core Active</string>
+    <string name="overlay_notification_text">Tap the floating sphere to open PROTON. Mic is off unless tapped inside app.</string>
+    <string name="overlay_controls_header">PROTON 2.0 Controls</string>
+    <string name="data_rewards_title">PROTON AI Data Rewards</string>
+    <string name="data_rewards_subtitle">Voluntary Surveys • Consented Research • Connectivity Education</string>
+    <string name="data_rewards_sandbox_notice">Sandbox &amp; Planning Mode: Rewards credit to Available Funded Balance only after approved provider verification and confirmed campaign funding. Sample ranges are illustrative and not guaranteed.</string>
+    <string name="data_rewards_privacy_notice">Zero hidden collection: PROTON never collects passwords, UPI PINs, banking OTPs, private messages, call logs, or contact lists. Consent can be withdrawn and data deleted anytime.</string>
+    <string name="data_rewards_connectivity_notice">Ordinary retail SIM data allowances cannot automatically be resold or converted into cash. PROTON strictly prohibits proxy traffic routing, hidden background bandwidth sharing, or SIM connection resale.</string>
+    <string name="data_rewards_payout_notice">Sandbox Withdrawals (Minimum ₹200.00 verified funded balance): Bank account numbers and UPI handles are encrypted using Android Keystore AES-256-GCM. Real payouts require approved payout-partner onboarding.</string>
+    <string name="font_appearance_title">Font &amp; Appearance</string>
+    <string name="battery_performance_title">Battery &amp; Performance</string>
+    <string name="admin_dashboard_title">PROTON Admin Console</string>
+    <string name="admin_access_denied">Restricted Access: Verified platform administrator Google Sign-In is required.</string>
+    <string name="payout_notification_channel">PROTON Reward Alerts</string>
+</resources>

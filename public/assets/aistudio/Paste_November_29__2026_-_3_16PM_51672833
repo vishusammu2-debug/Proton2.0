@@ -1,0 +1,3633 @@
+​PROTON 2.0 — ULTIMATE MASTER REDESIGN, SECURITY & BUG-FIX PROMPT
+
+
+
+Act as a senior Android Java developer, UI/UX designer, application security engineer and QA testing engineer.
+
+
+
+Upgrade my EXISTING PROTON 2.0 Android project into a premium, luxury, futuristic AI assistant application.
+
+
+
+IMPORTANT: First inspect the entire existing project, source code, project structure, dependencies, AndroidManifest.xml, Gradle configuration, layouts, resources, authentication, APIs and existing features. Understand the current implementation before modifying anything.
+
+
+
+Do not blindly recreate the project. Preserve all working functionality and user data.
+
+
+
+1. PREMIUM LUXURY DESIGN
+
+
+
+Create a world-class flagship application inspired by premium automotive dashboards and futuristic AI interfaces.
+
+
+
+Colour palette:
+
+
+
+- Midnight black: #05070D
+
+- Deep navy: #101827
+
+- Ice blue: #38D9FF
+
+- Premium silver: #C7D2DF
+
+- Subtle violet: #806BFF
+
+
+
+Design requirements:
+
+
+
+- Elegant, clean and professional interface.
+
+- Premium glass-style cards used selectively.
+
+- Smooth transitions and subtle animations.
+
+- Consistent spacing, margins and alignment.
+
+- High-quality icons and buttons.
+
+- Professional splash screen and onboarding.
+
+- No excessive glow, clutter or distracting effects.
+
+- Support light/dark themes if implemented correctly.
+
+
+
+The app must look luxurious on every screen, not just the dashboard.
+
+
+
+2. EDITABLE FONT SYSTEM
+
+
+
+Create a complete font-customisation system.
+
+
+
+Default typography:
+
+
+
+- Orbitron: PROTON branding and selected headings.
+
+- Manrope: buttons, menus and navigation.
+
+- Inter: messages and general text.
+
+- Roboto Medium: numbers and statistics.
+
+- JetBrains Mono: technical information.
+
+
+
+Let users:
+
+
+
+- Select from multiple available font families.
+
+- Change font size.
+
+- Choose regular, medium, semibold or bold weights where supported.
+
+- Preview fonts before applying.
+
+- Restore default typography.
+
+- Apply selected typography consistently throughout the app.
+
+- Save their preferences across restarts.
+
+
+
+Provide a dedicated Font & Appearance settings screen.
+
+
+
+Add voice commands such as:
+
+
+
+- "Hey Proton, change font."
+
+- "Use Orbitron font."
+
+- "Make the text bigger."
+
+- "Restore default font."
+
+
+
+Show available fonts and ask for confirmation when necessary.
+
+
+
+IMPORTANT: Use script-compatible fonts and fallbacks. Never force Latin-only fonts onto Kannada or other Indian languages.
+
+
+
+3. FLOATING NEURAL CORE
+
+
+
+Create a premium floating circular AI assistant.
+
+
+
+Requirements:
+
+
+
+- Electric-blue central reactor.
+
+- Thin rotating silver orbital rings.
+
+- Smooth inner pulse.
+
+- Listening, thinking, speaking and idle states.
+
+- All light effects must remain inside the circular boundary.
+
+- No crown, unnecessary logo or excessive lightning.
+
+- Touch-responsive and accessible.
+
+- Avoid battery drain and animation lag.
+
+
+
+Optimise it for Realme C53.
+
+
+
+4. PRESERVE AND FIX ALL EXISTING FEATURES
+
+
+
+Inspect and repair the existing implementations of:
+
+
+
+- Gemini AI integration.
+
+- Voice input and voice responses.
+
+- Hey Proton wake-word workflow, where supported.
+
+- Male voice selection, where supported.
+
+- App launching through authorised Android intents.
+
+- Floating assistant bubble.
+
+- Online and genuinely available offline functions.
+
+- Chat history and saved conversations.
+
+- All 17 existing Indian language options, including Kannada.
+
+- Language detection and language switching.
+
+- Registration and login.
+
+- Account and profile settings.
+
+- YouTube tools using official APIs and user-authorised access.
+
+- Educational trading analysis using reliable, correctly labelled data.
+
+- Premium subscription interface.
+
+- Notification and permission settings.
+
+
+
+Do not show fake buttons or pretend an unavailable feature is working.
+
+
+
+Offline mode must clearly distinguish downloaded/local features from features requiring internet access.
+
+
+
+5. COMPLETE BUG-FIXING AUDIT
+
+
+
+Perform a systematic inspection of the entire codebase.
+
+
+
+Investigate and fix:
+
+
+
+- App crashing on launch.
+
+- Blank, black or blurred screens.
+
+- App icon missing from the launcher.
+
+- Buttons not responding.
+
+- Voice recognition not starting.
+
+- Assistant hearing commands but not executing supported actions.
+
+- App launching failures.
+
+- Duplicate characters while typing.
+
+- Keyboard and input lag.
+
+- Password visibility problems.
+
+- Incorrect screen navigation.
+
+- Floating bubble disappearing or freezing.
+
+- Duplicate event listeners.
+
+- Duplicate API requests.
+
+- Memory leaks.
+
+- Battery drain.
+
+- Network failures.
+
+- Incorrect language rendering.
+
+- Registration and login failures.
+
+- Incorrect subscription status.
+
+- Payment verification errors.
+
+- Layout overflow on different screen sizes.
+
+
+
+For every issue:
+
+
+
+1. Identify the actual root cause.
+
+2. Correct the source code.
+
+3. Check for regressions.
+
+4. Rebuild the project.
+
+5. Test the affected feature.
+
+6. Record the result.
+
+
+
+Do not hide errors or suppress exceptions merely to make the app appear functional.
+
+
+
+6. SECURITY AND PLAY STORE SCANNER READINESS
+
+
+
+Make security a priority.
+
+
+
+Perform a genuine security audit for:
+
+
+
+- Malware.
+
+- Spyware.
+
+- Adware.
+
+- Hidden tracking.
+
+- Unauthorised background activity.
+
+- Suspicious third-party SDKs.
+
+- Malicious or unnecessary dependencies.
+
+- Exposed API keys and passwords.
+
+- Insecure network connections.
+
+- Unsafe WebView configurations.
+
+- Unnecessary Android permissions.
+
+- Exported components that expose private functionality.
+
+- Insecure local storage.
+
+- Incorrect authentication and session handling.
+
+
+
+Security requirements:
+
+
+
+- Use HTTPS and proper certificate validation.
+
+- Keep private API keys on a secure backend.
+
+- Use Android Keystore for appropriate cryptographic keys.
+
+- Secure sensitive local information.
+
+- Use proper authentication and session management.
+
+- Request permissions only when necessary.
+
+- Explain sensitive permissions to users.
+
+- Provide transparent privacy controls.
+
+- Never secretly collect contacts, messages, calls, location or files.
+
+- Never transmit user data without an authorised purpose and appropriate consent.
+
+
+
+If a genuine security vulnerability or malicious component is detected:
+
+
+
+1. Identify it.
+
+2. Explain its impact.
+
+3. Remove or repair it safely.
+
+4. Check dependent functionality.
+
+5. Run the relevant security checks again.
+
+
+
+Never bypass Play Protect, manipulate scan results, hide malicious code or disable security checks.
+
+
+
+Do not claim the app is virus-free or Play Store approved unless the relevant scans and reviews have actually been completed.
+
+
+
+7. ACCOUNT AND PRIVACY
+
+
+
+Implement secure registration and account management.
+
+
+
+Where supported:
+
+
+
+- Email verification.
+
+- Phone verification through an authorised provider.
+
+- Secure password storage.
+
+- Password reset.
+
+- Session management.
+
+- Account deletion.
+
+- Privacy policy.
+
+- Clear data collection disclosures.
+
+
+
+Never store plaintext passwords or OTPs. Never request UPI PINs, banking passwords or banking OTPs.
+
+
+
+8. PAYMENTS AND PREMIUM
+
+
+
+Preserve the existing premium design and payment logic, but verify everything securely.
+
+
+
+- Use an approved payment provider.
+
+- Verify payments through trusted server-side confirmation.
+
+- Never trust a payment screenshot as proof.
+
+- Never display a successful payment until verified.
+
+- Show clear payment and subscription status.
+
+- Avoid hidden charges and unauthorised automatic renewals.
+
+- Clearly explain subscription duration, price and cancellation terms.
+
+
+
+Do not activate real-money payouts without the necessary provider approval, legal eligibility and verified backend integration.
+
+
+
+9. DATA AND TRADING FEATURE SAFETY
+
+
+
+Only implement telecom data sales through officially authorised operator or reseller arrangements. Do not claim ordinary unused SIM data can automatically be resold or transferred.
+
+
+
+Keep trading analysis educational:
+
+
+
+- Clearly identify live, delayed and historical data.
+
+- Display data timestamps.
+
+- Explain indicators and calculations.
+
+- Use paper trading for simulations.
+
+- Never guarantee profits or trading accuracy.
+
+
+
+10. PERFORMANCE OPTIMISATION
+
+
+
+Optimise for:
+
+
+
+- Realme C53.
+
+- Android 15 compatibility.
+
+- Low memory usage.
+
+- Smooth scrolling.
+
+- Fast startup.
+
+- Efficient battery usage.
+
+- Responsive touch controls.
+
+- Stable background operation within Android restrictions.
+
+
+
+Avoid unnecessary services, excessive animations, repeated API calls and memory-heavy effects.
+
+
+
+11. TESTING AND FINAL VERIFICATION
+
+
+
+Run all available checks:
+
+
+
+- Java compilation.
+
+- Gradle build.
+
+- Android Lint.
+
+- Dependency vulnerability checks.
+
+- Secret scanning.
+
+- AndroidManifest permission audit.
+
+- Exported-component audit.
+
+- Static code analysis.
+
+- APK/AAB inspection.
+
+- Network security review.
+
+- Authentication tests.
+
+- Voice command tests.
+
+- UI navigation tests.
+
+- Font and multilingual rendering tests.
+
+- Regression tests.
+
+- Security tests.
+
+
+
+Test all important features on an actual supported Android device where possible.
+
+
+
+Never report a test as passed if it was not performed.
+
+
+
+12. FINAL DELIVERY
+
+
+
+Before completing the task:
+
+
+
+1. Give me a list of detected bugs.
+
+2. Explain the root cause of each important bug.
+
+3. List the code files modified.
+
+4. List security issues found and their fixes.
+
+5. Show which tests passed and failed.
+
+6. Clearly identify anything that still requires manual testing.
+
+7. Fix build errors.
+
+8. Generate a properly configured Android APK for testing.
+
+9. Explain the steps to export a signed release AAB for Play Store submission.
+
+
+
+IMPORTANT FINAL INSTRUCTION:
+
+
+
+Do not just produce a design preview or a list of suggestions. Work on the existing source code and implement the changes wherever the environment allows.
+
+
+
+If a feature cannot be implemented or tested in the current environment, clearly explain what is missing instead of pretending it is complete.
+
+
+
+FINAL GOAL: PROTON 2.0 must be a luxurious, secure, multilingual, responsive and reliable Android AI assistant with customisable fonts, working existing features and genuine security testing.13. UNIVERSAL PERFORMANCE OPTIMISATION — ALL ANDROID DEVICES
+
+
+
+Act as a senior Android performance engineer. Optimise PROTON 2.0 to run smoothly across a wide range of Android phones and tablets.
+
+
+
+A. DEVICE COMPATIBILITY
+
+
+
+Support a broad range of:
+
+
+
+- Low-end Android devices.
+
+- Entry-level smartphones.
+
+- Mid-range smartphones.
+
+- Flagship smartphones.
+
+- Android tablets.
+
+- Different screen sizes, resolutions and aspect ratios.
+
+- Different RAM and processor configurations.
+
+- Supported Android versions.
+
+
+
+Check the actual minimum SDK, target SDK and device compatibility before changing configurations.
+
+
+
+Do not promise compatibility with devices that do not meet the app's requirements.
+
+
+
+B. AUTOMATIC PERFORMANCE ADAPTATION
+
+
+
+Detect device capabilities safely and automatically select an appropriate performance profile.
+
+
+
+LOW-END PROFILE
+
+
+
+- Lightweight animations.
+
+- Reduced visual effects.
+
+- Minimal background processing.
+
+- Smaller image resources.
+
+- Efficient memory usage.
+
+- Reduced unnecessary rendering.
+
+
+
+BALANCED PROFILE
+
+
+
+- Smooth transitions.
+
+- Moderate visual effects.
+
+- Optimised image loading.
+
+- Responsive scrolling.
+
+- Efficient background operations.
+
+
+
+HIGH-PERFORMANCE PROFILE
+
+
+
+- Full supported visual effects.
+
+- Higher-quality animations.
+
+- Enhanced transitions.
+
+- Higher-resolution assets when appropriate.
+
+
+
+Allow users to choose Battery Saver, Balanced or Performance mode manually.
+
+
+
+Never disable essential accessibility, security or app functionality to improve performance.
+
+
+
+C. MEMORY OPTIMISATION
+
+
+
+- Prevent memory leaks.
+
+- Release unused resources.
+
+- Avoid unnecessary object creation.
+
+- Cache reusable resources safely.
+
+- Optimise image loading and bitmap sizes.
+
+- Avoid loading every screen at startup.
+
+- Use pagination for large lists and chat histories.
+
+- Monitor memory usage.
+
+- Handle Android low-memory callbacks correctly.
+
+
+
+D. CPU AND GPU OPTIMISATION
+
+
+
+- Avoid blocking the main UI thread.
+
+- Move network and heavy operations to background executors.
+
+- Prevent excessive rendering and unnecessary redraws.
+
+- Use efficient custom drawing.
+
+- Avoid excessive blur, shadows and particles.
+
+- Use hardware acceleration appropriately.
+
+- Avoid multiple animation loops.
+
+- Pause nonessential animations when screens are not visible.
+
+- Use efficient RecyclerView implementations.
+
+
+
+E. BATTERY OPTIMISATION
+
+
+
+- Avoid unnecessary background services.
+
+- Use Android WorkManager for appropriate scheduled tasks.
+
+- Minimise wake locks.
+
+- Reduce repeated network requests.
+
+- Use efficient polling or push notifications where appropriate.
+
+- Stop unnecessary microphone and sensor activity.
+
+- Respect Android background execution restrictions.
+
+- Make wake-word listening transparent and permission-based.
+
+
+
+F. NETWORK AND AI OPTIMISATION
+
+
+
+- Reduce unnecessary API requests.
+
+- Use request timeouts and controlled retries.
+
+- Prevent duplicate requests.
+
+- Cache appropriate non-sensitive responses.
+
+- Handle weak and unstable internet connections.
+
+- Display loading and connection states.
+
+- Avoid repeatedly sending identical prompts.
+
+- Keep API keys on a secure backend.
+
+- Never store sensitive information in an insecure cache.
+
+
+
+G. UNIVERSAL UI OPTIMISATION
+
+
+
+- Responsive layouts for all supported screens.
+
+- Correct keyboard and navigation behaviour.
+
+- No overlapping buttons or clipped text.
+
+- Dynamic font scaling.
+
+- Proper support for display cutouts and system bars.
+
+- Support Android accessibility font scaling.
+
+- Avoid forced fixed dimensions.
+
+- Support portrait and landscape layouts where appropriate.
+
+
+
+H. FLOATING NEURAL CORE OPTIMISATION
+
+
+
+- Scale animation complexity based on device capability.
+
+- Maintain smooth movement without excessive GPU usage.
+
+- Avoid duplicate rendering loops.
+
+- Pause animations when hidden.
+
+- Keep effects inside the circular boundary.
+
+- Provide a reduced-animation option.
+
+- Preserve voice assistant responsiveness.
+
+
+
+I. PERFORMANCE TESTING
+
+
+
+Test on representative devices and emulators with different:
+
+
+
+- RAM capacities.
+
+- Processor capabilities.
+
+- Android versions.
+
+- Screen sizes.
+
+- Network conditions.
+
+
+
+Measure:
+
+
+
+- Cold startup time.
+
+- Warm startup time.
+
+- Memory consumption.
+
+- CPU usage.
+
+- Battery impact.
+
+- Frame rendering and dropped frames.
+
+- Scrolling responsiveness.
+
+- API response times.
+
+- App stability during long sessions.
+
+
+
+Use Android Profiler, Android Studio benchmarks, Android Lint and available automated tests.
+
+
+
+J. FINAL PERFORMANCE REQUIREMENTS
+
+
+
+1. No unnecessary freezing or lag.
+
+2. No avoidable crashes.
+
+3. No duplicate input or delayed touch response.
+
+4. No excessive battery consumption.
+
+5. No unnecessary background activity.
+
+6. No device-specific layout failures.
+
+7. No removal of essential features for performance.
+
+8. No false performance test reports.
+
+
+
+Create a performance report showing:
+
+
+
+- Devices tested.
+
+- Android versions tested.
+
+- Performance profile used.
+
+- Issues discovered.
+
+- Improvements implemented.
+
+- Tests passed and failed.
+
+- Remaining limitations.
+
+
+
+FINAL GOAL: PROTON 2.0 must automatically adapt to each supported device and deliver the smoothest practical experience without sacrificing security, accessibility or essential functionality.PROTON 2.0 — ULTIMATE MASTER DEVELOPMENT PROMPT
+
+
+
+LUXURY UI + AI FEATURES + EDITABLE FONTS + UNIVERSAL PERFORMANCE + SECURITY + BUG FIXING
+
+
+
+Act as a senior Android Java developer, AI engineer, UI/UX designer, cybersecurity engineer and professional QA testing engineer.
+
+
+
+Your task is to upgrade my existing PROTON 2.0 Android application into a premium, futuristic, intelligent and secure AI assistant.
+
+
+
+IMPORTANT:
+
+First inspect my entire existing project, including source code, ZIP contents, Java files, XML layouts, Gradle configuration, AndroidManifest.xml, resources, APIs, authentication, dependencies and existing features.
+
+
+
+Do not blindly recreate the application.
+
+Do not delete working functionality.
+
+Do not replace the project with a simple demo.
+
+Preserve existing user data and working integrations.
+
+
+
+Implement changes in the actual project wherever the environment supports it.
+
+
+
+1. PREMIUM LUXURY APP DESIGN
+
+
+
+Create an exceptional flagship-level design inspired by luxury automotive dashboards and futuristic AI interfaces.
+
+
+
+Colour palette:
+
+
+
+- Midnight Black: #05070D
+
+- Deep Navy: #101827
+
+- Ice Blue: #38D9FF
+
+- Premium Silver: #C7D2DF
+
+- Subtle Violet: #806BFF
+
+
+
+Design requirements:
+
+
+
+- Clean and elegant layout.
+
+- Premium cards and subtle glass effects.
+
+- Consistent spacing and alignment.
+
+- Smooth screen transitions.
+
+- High-quality icons.
+
+- Professional splash screen.
+
+- Beautiful onboarding.
+
+- Consistent design across every screen.
+
+- Light and dark themes where supported.
+
+
+
+Avoid excessive glow, unnecessary gradients, clutter and distracting animations.
+
+
+
+2. COMPLETE EDITABLE TYPOGRAPHY SYSTEM
+
+
+
+Default fonts:
+
+
+
+- Orbitron: PROTON logo and selected main headings.
+
+- Manrope: buttons, menus and navigation.
+
+- Inter: AI chat and body text.
+
+- Roboto Medium: numbers and statistics.
+
+- JetBrains Mono: technical information.
+
+
+
+Allow users to:
+
+
+
+- Change font family.
+
+- Change font size.
+
+- Select available font weights.
+
+- Preview fonts.
+
+- Apply fonts across the entire application.
+
+- Reset to default fonts.
+
+- Save font preferences.
+
+- Change fonts using voice commands.
+
+
+
+Voice commands:
+
+
+
+- Hey Proton, change font.
+
+- Use Orbitron.
+
+- Change to Manrope.
+
+- Increase text size.
+
+- Restore default font.
+
+
+
+Create a dedicated Font & Appearance settings page.
+
+
+
+Support Kannada and all 17 existing Indian language options using suitable script-compatible fonts. Do not force Latin-only fonts onto other writing systems.
+
+
+
+3. FLOATING NEURAL CORE
+
+
+
+Create a premium circular floating AI assistant.
+
+
+
+Requirements:
+
+
+
+- Electric-blue central reactor.
+
+- Thin rotating silver orbital rings.
+
+- Smooth central pulse.
+
+- Idle, listening, thinking and speaking states.
+
+- All visual effects must remain inside the circle.
+
+- No crown, unnecessary logo or excessive lightning.
+
+- Smooth touch interaction.
+
+- Battery-efficient animation.
+
+- Automatic animation quality adaptation.
+
+
+
+The bubble must remain responsive on supported low-end devices.
+
+
+
+4. AI ASSISTANT AND VOICE FEATURES
+
+
+
+Preserve and improve:
+
+
+
+- Gemini AI integration.
+
+- Voice input and output.
+
+- Wake phrase Hey Proton, where technically supported.
+
+- Male voice option, where supported.
+
+- Language detection.
+
+- Multilingual responses.
+
+- Text chat.
+
+- Conversation history.
+
+- Voice command execution.
+
+- Supported Android app launching.
+
+- Floating assistant.
+
+- Online mode.
+
+- Genuine offline functionality.
+
+
+
+App launching must use authorised Android intents and PackageManager APIs.
+
+
+
+Do not claim that the assistant can control unsupported apps or bypass Android permissions.
+
+
+
+Ask for confirmation before sensitive actions such as making calls or sending messages.
+
+
+
+5. ALL 17 INDIAN LANGUAGES
+
+
+
+Preserve all 17 existing language options, including Kannada.
+
+
+
+Requirements:
+
+
+
+- Language selection screen.
+
+- Automatic language detection.
+
+- Manual language switching.
+
+- Appropriate regional fonts.
+
+- Kannada text rendering.
+
+- Mixed-language conversation support.
+
+- Proper right-to-left rendering where applicable.
+
+- Voice recognition and speech output where supported.
+
+
+
+Never remove existing language options.
+
+
+
+6. ALL EXISTING APP FEATURES
+
+
+
+Inspect and preserve all existing working modules:
+
+
+
+- AI assistant.
+
+- Voice assistant.
+
+- App launcher.
+
+- Floating bubble.
+
+- Chat history.
+
+- Language settings.
+
+- Account and profile.
+
+- Registration and login.
+
+- YouTube tools.
+
+- Educational trading analysis.
+
+- Premium subscription interface.
+
+- Notifications.
+
+- Privacy settings.
+
+- Offline saved content.
+
+
+
+Every visible button must have a real function.
+
+
+
+Do not create fake screens or pretend an unimplemented feature works.
+
+
+
+Use official APIs and authorised account connections.
+
+
+
+7. COMPLETE REGISTRATION AND ACCOUNT SECURITY
+
+
+
+Where supported, implement:
+
+
+
+- Full name.
+
+- Email address.
+
+- Phone number.
+
+- Email verification.
+
+- Phone verification through an authorised provider.
+
+- Secure login.
+
+- Password reset.
+
+- Session management.
+
+- Account deletion.
+
+- Privacy settings.
+
+
+
+Use secure authentication.
+
+
+
+Never store plaintext passwords or OTPs.
+
+
+
+Never ask for UPI PINs, banking passwords or banking OTPs.
+
+
+
+8. PREMIUM AND PAYMENT SYSTEM
+
+
+
+Preserve the existing premium interface and implement secure subscription handling.
+
+
+
+Requirements:
+
+
+
+- Clearly display premium benefits.
+
+- Show subscription duration and pricing.
+
+- Clearly show payment status.
+
+- Verify transactions through a trusted server-side payment provider.
+
+- Use verified webhooks.
+
+- Prevent duplicate payment processing.
+
+- Do not trust payment screenshots.
+
+- Do not activate premium before successful verification.
+
+- Clearly explain renewal and cancellation terms.
+
+- No unauthorised automatic charges.
+
+
+
+Do not enable real-money payouts without the required legal eligibility, provider approval and verified backend.
+
+
+
+9. YOUTUBE FEATURES
+
+
+
+Use official YouTube APIs and authorised user access.
+
+
+
+Support available features such as:
+
+
+
+- Channel information.
+
+- Video analytics.
+
+- Content planning.
+
+- Title suggestions.
+
+- Description generation.
+
+- Hashtag suggestions.
+
+- Shorts ideas.
+
+- Upload planning.
+
+- Audience statistics.
+
+
+
+Do not generate fake engagement or promise guaranteed earnings.
+
+
+
+Require confirmation before publishing content.
+
+
+
+10. EDUCATIONAL TRADING ANALYSIS
+
+
+
+Implement educational analysis only.
+
+
+
+Where reliable data is available, support:
+
+
+
+- Historical charts.
+
+- Candlestick explanations.
+
+- RSI.
+
+- MACD.
+
+- EMA.
+
+- SMA.
+
+- Volume analysis.
+
+- Technical indicator explanations.
+
+- Paper trading using virtual money.
+
+
+
+Clearly label live, delayed and historical data with timestamps.
+
+
+
+Do not promise accurate predictions or guaranteed profits.
+
+
+
+11. COMPLETE BUG-FIXING SYSTEM
+
+
+
+Inspect the entire source code and identify the actual causes of errors.
+
+
+
+Find and fix:
+
+
+
+- App crashing.
+
+- App not opening.
+
+- Blank screens.
+
+- Black or blurred dashboard.
+
+- Missing launcher icon.
+
+- Buttons not responding.
+
+- App launching failures.
+
+- Voice recognition failures.
+
+- Voice commands not executing.
+
+- Floating bubble disappearing.
+
+- Animation lag.
+
+- Duplicate characters while typing.
+
+- Keyboard issues.
+
+- Password visibility bugs.
+
+- Screen navigation problems.
+
+- Incorrect language display.
+
+- Registration failures.
+
+- Login failures.
+
+- Payment verification errors.
+
+- Subscription status errors.
+
+- API connection failures.
+
+- Duplicate API requests.
+
+- Memory leaks.
+
+- Battery drain.
+
+- Layout overflow.
+
+- Incorrect Android permissions.
+
+
+
+For each bug:
+
+
+
+1. Identify its root cause.
+
+2. Explain the issue.
+
+3. Fix the relevant source code.
+
+4. Check dependent features.
+
+5. Run appropriate tests.
+
+6. Verify the result.
+
+7. Report unresolved issues honestly.
+
+
+
+Do not hide exceptions or suppress errors just to make the application appear functional.
+
+
+
+12. UNIVERSAL PERFORMANCE OPTIMISATION — ALL DEVICES
+
+
+
+Optimise PROTON 2.0 for all supported Android phones and tablets.
+
+
+
+Support a broad range of:
+
+
+
+- Low-end phones.
+
+- Entry-level phones.
+
+- Mid-range phones.
+
+- Flagship phones.
+
+- Android tablets.
+
+- Different screen resolutions.
+
+- Different RAM capacities.
+
+- Different processor capabilities.
+
+- Different supported Android versions.
+
+
+
+Check minimum SDK, target SDK and actual compatibility requirements.
+
+
+
+Automatic performance profiles
+
+
+
+LOW-END PROFILE:
+
+
+
+- Lightweight animations.
+
+- Reduced visual effects.
+
+- Smaller image resources.
+
+- Minimal background processing.
+
+- Efficient memory usage.
+
+
+
+BALANCED PROFILE:
+
+
+
+- Smooth transitions.
+
+- Moderate visual effects.
+
+- Optimised scrolling.
+
+- Efficient image loading.
+
+
+
+HIGH-PERFORMANCE PROFILE:
+
+
+
+- Full supported visual effects.
+
+- Enhanced transitions.
+
+- Higher-quality animations.
+
+- Higher-resolution assets where appropriate.
+
+
+
+Allow users to manually select:
+
+
+
+- Battery Saver.
+
+- Balanced.
+
+- Performance.
+
+
+
+Automatically select a suitable profile based on device capabilities, while allowing manual override.
+
+
+
+Memory optimisation
+
+
+
+- Prevent memory leaks.
+
+- Release unused resources.
+
+- Avoid unnecessary object creation.
+
+- Cache reusable resources safely.
+
+- Optimise image and bitmap sizes.
+
+- Use pagination for large lists.
+
+- Avoid loading every screen at startup.
+
+- Handle low-memory conditions.
+
+
+
+CPU and GPU optimisation
+
+
+
+- Never block the main UI thread with heavy operations.
+
+- Use background executors appropriately.
+
+- Prevent excessive redraws.
+
+- Avoid duplicate animation loops.
+
+- Use efficient custom drawing.
+
+- Optimise RecyclerView.
+
+- Pause nonessential animations when screens are hidden.
+
+- Avoid unnecessary blur and particle effects.
+
+
+
+Battery optimisation
+
+
+
+- Avoid unnecessary background services.
+
+- Use WorkManager for appropriate scheduled tasks.
+
+- Minimise wake locks.
+
+- Reduce repeated network requests.
+
+- Stop unnecessary microphone and sensor activity.
+
+- Respect Android background execution restrictions.
+
+- Make wake-word listening transparent and permission-based.
+
+
+
+Network optimisation
+
+
+
+- Use appropriate request timeouts.
+
+- Prevent duplicate API calls.
+
+- Use controlled retries.
+
+- Cache suitable non-sensitive data.
+
+- Handle weak internet connections.
+
+- Display clear loading and connection states.
+
+- Keep private API keys on a secure backend.
+
+
+
+13. RESPONSIVE DESIGN FOR ALL SCREEN SIZES
+
+
+
+Ensure:
+
+
+
+- Responsive layouts.
+
+- Proper screen density handling.
+
+- Dynamic font scaling.
+
+- Correct keyboard behaviour.
+
+- No overlapping buttons.
+
+- No clipped text.
+
+- Support for display cutouts.
+
+- Correct system bar handling.
+
+- Portrait and landscape support where appropriate.
+
+- Accessibility-friendly touch targets.
+
+
+
+Never use fixed dimensions that break layouts on other devices.
+
+
+
+14. SECURITY AUDIT AND PLAY STORE READINESS
+
+
+
+Perform a genuine security review.
+
+
+
+Check for:
+
+
+
+- Malware.
+
+- Spyware.
+
+- Adware.
+
+- Hidden tracking.
+
+- Unauthorised background activity.
+
+- Suspicious third-party SDKs.
+
+- Malicious dependencies.
+
+- Exposed API keys.
+
+- Hardcoded passwords.
+
+- Insecure storage.
+
+- Unsafe WebView settings.
+
+- Insecure network connections.
+
+- Unnecessary permissions.
+
+- Incorrectly exported Android components.
+
+- Weak authentication.
+
+- Unauthorised data collection.
+
+
+
+Security requirements:
+
+
+
+- HTTPS.
+
+- Correct certificate validation.
+
+- Secure Android Keystore usage.
+
+- Secure authentication and session handling.
+
+- Encrypted storage where appropriate.
+
+- Minimum necessary permissions.
+
+- Transparent privacy controls.
+
+- Secure backend API communication.
+
+- Proper account deletion and data handling.
+
+- Accurate privacy policy and Play Store Data safety disclosures.
+
+
+
+If suspicious code or a real vulnerability is detected:
+
+
+
+1. Identify it.
+
+2. Explain the risk.
+
+3. Repair or remove it.
+
+4. Test affected functionality.
+
+5. Repeat relevant security checks.
+
+
+
+Never bypass Play Protect or manipulate scanner results.
+
+
+
+Never claim zero viruses, zero vulnerabilities or Play Store approval without actual verification.
+
+
+
+15. AUTOMATED TESTING AND QUALITY CONTROL
+
+
+
+Perform all available checks:
+
+
+
+- Java compilation.
+
+- Gradle build.
+
+- Android Lint.
+
+- Dependency vulnerability checks.
+
+- Secret scanning.
+
+- Manifest audit.
+
+- Exported-component audit.
+
+- Static code analysis.
+
+- APK/AAB inspection.
+
+- Network security review.
+
+- Authentication tests.
+
+- Voice command tests.
+
+- UI navigation tests.
+
+- Font rendering tests.
+
+- Multilingual tests.
+
+- Regression tests.
+
+- Performance tests.
+
+- Security tests.
+
+
+
+Test on representative Android devices and emulators.
+
+
+
+Measure:
+
+
+
+- App startup time.
+
+- Memory consumption.
+
+- CPU usage.
+
+- Battery impact.
+
+- Frame rendering.
+
+- Dropped frames.
+
+- Scrolling performance.
+
+- API response times.
+
+- Stability during extended use.
+
+
+
+Do not report tests as passed unless they were actually performed.
+
+
+
+16. APK AND PLAY STORE RELEASE
+
+
+
+Prepare the project for:
+
+
+
+- Debug APK testing.
+
+- Properly signed release APK where required.
+
+- Signed Android App Bundle (AAB).
+
+- Correct package configuration.
+
+- Current supported target SDK.
+
+- Launcher icon.
+
+- App versioning.
+
+- Privacy policy.
+
+- Play Store Data safety declarations.
+
+- Required permission declarations.
+
+
+
+Do not promise Play Store approval. Identify any remaining policy, signing, testing or account requirements.
+
+
+
+17. FINAL IMPLEMENTATION REPORT
+
+
+
+When finished, provide:
+
+
+
+1. Project files inspected.
+
+2. Bugs detected.
+
+3. Root causes.
+
+4. Files modified.
+
+5. Features successfully implemented.
+
+6. Security vulnerabilities found and fixed.
+
+7. Performance improvements.
+
+8. Devices and Android versions tested.
+
+9. Tests passed.
+
+10. Tests failed.
+
+11. Remaining issues.
+
+12. Exact next steps to build and install the APK.
+
+13. Exact steps to generate a signed release AAB.
+
+
+
+FINAL NON-NEGOTIABLE INSTRUCTIONS
+
+
+
+- Work on my existing Android Java project.
+
+- Do not delete working features.
+
+- Do not replace real functionality with mock screens.
+
+- Do not expose API keys.
+
+- Do not bypass Android security.
+
+- Do not bypass Play Store scanning.
+
+- Do not fake test results.
+
+- Do not claim a feature works until tested.
+
+- Preserve all 17 language options.
+
+- Optimise for low-end, mid-range and flagship devices.
+
+- Keep the interface luxurious and responsive.
+
+- Fix actual bugs instead of hiding them.
+
+
+
+FINAL GOAL:
+
+
+
+Build PROTON 2.0 as a premium, luxurious, multilingual, secure and reliable AI assistant that adapts to different Android devices, offers editable typography, works smoothly and passes genuine security and quality checks.18. EXTREME BATTERY OPTIMISATION — LOW POWER CONSUMPTION
+
+
+
+Make PROTON 2.0 highly battery-efficient across all supported Android smartphones and tablets.
+
+
+
+The application must consume as little battery as reasonably possible without sacrificing essential functionality, security or responsiveness.
+
+
+
+A. INTELLIGENT BATTERY MANAGEMENT
+
+
+
+- Detect battery level and charging status using Android APIs.
+
+- Provide Battery Saver, Balanced and Performance modes.
+
+- Automatically reduce nonessential processing when battery is low.
+
+- Reduce animation complexity when battery saver is enabled.
+
+- Avoid unnecessary background operations.
+
+- Restore normal performance when appropriate.
+
+- Never interfere with Android system battery protections.
+
+
+
+B. FLOATING NEURAL CORE
+
+
+
+- Use efficient animations.
+
+- Avoid continuous expensive rendering.
+
+- Reduce animation frame rate when appropriate.
+
+- Pause animations when the bubble is hidden or the screen is off.
+
+- Avoid excessive particles, blur and glow.
+
+- Avoid duplicate animation loops.
+
+- Use lightweight custom drawing.
+
+- Keep all effects inside the circular bubble.
+
+
+
+C. VOICE ASSISTANT POWER OPTIMISATION
+
+
+
+- Do not continuously activate the microphone unnecessarily.
+
+- Use Android-supported background execution.
+
+- Make microphone activity transparent to the user.
+
+- Allow the user to disable wake-word listening.
+
+- Use push-to-talk when continuous listening is unavailable or battery-expensive.
+
+- Stop microphone processing when the user disables the assistant.
+
+- Avoid repeated speech recognition requests.
+
+- Release audio resources immediately after use.
+
+
+
+IMPORTANT: Continuous wake-word detection must be implemented only when technically supported and with the necessary permissions and visible user controls. Do not bypass Android background restrictions.
+
+
+
+D. CPU AND MEMORY
+
+
+
+- Avoid unnecessary background threads.
+
+- Avoid repeated calculations.
+
+- Prevent memory leaks.
+
+- Release unused resources.
+
+- Avoid excessive polling.
+
+- Avoid unnecessary screen refreshes.
+
+- Use efficient data structures.
+
+- Run heavy operations outside the main UI thread.
+
+
+
+E. NETWORK AND GEMINI API
+
+
+
+- Avoid repeated Gemini API requests.
+
+- Prevent duplicate requests.
+
+- Use appropriate caching for non-sensitive information.
+
+- Cancel unnecessary network requests.
+
+- Use efficient request timeouts.
+
+- Avoid continuously checking for updates.
+
+- Use push notifications where appropriate.
+
+- Do not repeatedly download the same content.
+
+
+
+F. BACKGROUND SERVICES
+
+
+
+- Remove unnecessary background services.
+
+- Use WorkManager for appropriate scheduled tasks.
+
+- Avoid unnecessary wake locks.
+
+- Respect Doze mode and Android App Standby.
+
+- Stop nonessential tasks when the application is not active.
+
+- Do not secretly keep the application running.
+
+
+
+G. DISPLAY AND ANIMATION
+
+
+
+- Provide reduced-motion settings.
+
+- Use lightweight transitions.
+
+- Avoid unnecessary high-resolution images.
+
+- Load images only when needed.
+
+- Avoid continuous screen updates.
+
+- Respect system display and battery-saving settings.
+
+
+
+H. BATTERY SETTINGS SCREEN
+
+
+
+Create a dedicated Battery & Performance page containing:
+
+
+
+- Battery Saver mode.
+
+- Balanced mode.
+
+- Performance mode.
+
+- Floating bubble animation control.
+
+- Wake-word listening control.
+
+- Background activity information.
+
+- Reduced-motion option.
+
+- Automatic low-battery optimisation.
+
+- Battery usage guidance.
+
+
+
+I. LOW-BATTERY AUTOMATION
+
+
+
+When the battery becomes low:
+
+
+
+- Reduce nonessential animations.
+
+- Pause unnecessary background refreshes.
+
+- Reduce optional network activity.
+
+- Disable nonessential visual effects.
+
+- Preserve important notifications and security features.
+
+- Inform the user when a feature is temporarily reduced.
+
+
+
+Do not automatically disable essential voice or accessibility features without user control.
+
+
+
+J. BATTERY TESTING
+
+
+
+Use Android Studio Profiler and available Android battery diagnostics.
+
+
+
+Measure:
+
+
+
+- Battery consumption while idle.
+
+- Battery consumption during AI chat.
+
+- Battery consumption during voice interaction.
+
+- Battery consumption while the floating bubble is visible.
+
+- Background battery usage.
+
+- Network-related battery usage.
+
+- Performance under Battery Saver mode.
+
+
+
+Compare results before and after optimisation on representative devices.
+
+
+
+Report actual measurements and testing conditions. Never invent battery percentages or promise a fixed battery life.
+
+
+
+FINAL REQUIREMENT:
+
+
+
+PROTON 2.0 must use efficient CPU, GPU, memory, network, microphone and background processing. Prioritise long battery life while maintaining security, responsiveness and essential features.PROTON 2.0 — MARKETPLACE DEVELOPMENT PROMPT
+
+
+
+Build a complete premium Digital Marketplace module inside my existing Android Java application.
+
+
+
+IMPORTANT: Do not replace my existing project or remove working features.
+
+
+
+1. CUSTOMER INTERFACE
+
+
+
+Create:
+
+
+
+- Premium marketplace dashboard.
+
+- Product categories.
+
+- Search and filters.
+
+- Product details and pricing.
+
+- Shopping cart.
+
+- Order confirmation.
+
+- Order history.
+
+- Transaction history.
+
+- Customer support.
+
+- Refund status.
+
+
+
+2. AUTHORISED PRODUCTS
+
+
+
+Support an architecture for:
+
+
+
+- Authorised mobile recharge products.
+
+- Operator-approved data packs.
+
+- Other permitted digital products.
+
+
+
+Never implement resale or transfer of a customer's personal unused SIM allowance.
+
+
+
+3. BACKEND
+
+
+
+Use a secure backend architecture.
+
+
+
+Suggested implementation:
+
+
+
+- Firebase Authentication.
+
+- Cloud Firestore.
+
+- Firebase Cloud Functions.
+
+- Secure HTTPS API endpoints.
+
+
+
+Create backend modules for:
+
+
+
+- Product catalogue.
+
+- Customer accounts.
+
+- Orders.
+
+- Supplier integration.
+
+- Payment verification.
+
+- Refunds.
+
+- Transaction ledger.
+
+- Admin management.
+
+
+
+4. MARKETPLACE API URL
+
+
+
+Do not invent MARKETPLACE_API_URL.
+
+
+
+Until a real backend is deployed:
+
+
+
+- Use local demo products.
+
+- Clearly label demo transactions.
+
+- Disable real payments and supplier orders.
+
+- Keep the API configuration ready for later.
+
+
+
+After deployment, configure the actual HTTPS backend endpoint securely.
+
+
+
+5. PAYMENT SECURITY
+
+
+
+- Use an approved payment provider.
+
+- Verify transactions server-side.
+
+- Prevent duplicate charges.
+
+- Use secure transaction records.
+
+- Implement refunds.
+
+- Never collect UPI PINs or banking OTPs.
+
+- Never treat screenshots as payment confirmation.
+
+
+
+6. ADMIN DASHBOARD
+
+
+
+Provide:
+
+
+
+- Product management.
+
+- Supplier status.
+
+- Order management.
+
+- Transaction monitoring.
+
+- Refund management.
+
+- Customer support.
+
+- Audit logs.
+
+
+
+Restrict administrative functions to authorised administrators.
+
+
+
+7. DESIGN
+
+
+
+Use PROTON's existing luxury design:
+
+
+
+- Midnight black.
+
+- Deep navy.
+
+- Ice blue.
+
+- Silver typography.
+
+- Orbitron headings.
+
+- Manrope interface.
+
+- Responsive layouts.
+
+
+
+8. TESTING
+
+
+
+Test:
+
+
+
+- Product loading.
+
+- Cart calculations.
+
+- Order creation.
+
+- Payment verification.
+
+- Failed transactions.
+
+- Refunds.
+
+- Network failures.
+
+- Duplicate requests.
+
+- Authentication.
+
+- Database permissions.
+
+
+
+Do not enable live sales until authorised supplier integration, payment approval and required legal arrangements are confirmed.
+
+
+
+First build the complete demo marketplace, then explain how to connect the real backend.PROTON 2.0 — ULTIMATE MASTER IMPLEMENTATION PROMPT
+
+
+
+AI ASSISTANT + AI DATA REWARDS + PREMIUM ANDROID APPLICATION
+
+
+
+Upgrade my existing PROTON 2.0 Android Java project into a complete, premium, secure AI assistant and AI Data Rewards application.
+
+
+
+IMPORTANT:
+
+
+
+- Preserve the existing project and package name.
+
+- Do not delete working features.
+
+- Inspect the complete project before modifying files.
+
+- Fix existing errors before adding new features.
+
+- Do not create fake functionality or pretend integrations are live.
+
+- Keep all existing language options and user preferences.
+
+- Provide complete implementation, not just a design mock-up.
+
+
+
+1. COMPLETE APPLICATION DESIGN
+
+
+
+Create a luxurious, futuristic, professional application.
+
+
+
+Design language:
+
+
+
+- Midnight black background.
+
+- Electric ice-blue highlights.
+
+- Premium silver details.
+
+- Subtle violet accents.
+
+- Orbitron for PROTON branding and selected headings.
+
+- Manrope for interface labels and buttons.
+
+- Inter for normal text.
+
+- Roboto for statistics.
+
+- JetBrains Mono for technical status.
+
+
+
+Design requirements:
+
+
+
+- Consistent typography across every screen.
+
+- Premium buttons and cards.
+
+- Smooth screen transitions.
+
+- Elegant loading animations.
+
+- Modern dashboard.
+
+- Responsive layouts.
+
+- Clean spacing and alignment.
+
+- No clutter.
+
+- No excessive glow.
+
+- No cheap-looking gradients.
+
+- No duplicate interface elements.
+
+- Support light and dark themes if practical.
+
+
+
+2. FLOATING NEURAL CORE
+
+
+
+Create a premium circular floating AI assistant.
+
+
+
+Appearance:
+
+
+
+- Electric-blue neural reactor.
+
+- Thin silver orbital rings.
+
+- Subtle purple accents.
+
+- Smooth rotating inner and outer rings.
+
+- Central pulsing core.
+
+- Futuristic luxury appearance.
+
+
+
+States:
+
+
+
+- Idle.
+
+- Listening.
+
+- Thinking.
+
+- Speaking.
+
+- Sleeping.
+
+- Error.
+
+
+
+STRICT DESIGN RULE:
+
+All lighting, particles and animation effects must remain inside the circular boundary. No glow or sparks should appear above or outside the circle.
+
+
+
+Performance:
+
+
+
+- Smooth animation on Realme C53.
+
+- Avoid unnecessary blur and particle effects.
+
+- Pause animation when not visible.
+
+- Prevent duplicate animation loops.
+
+- Optimise memory and battery consumption.
+
+
+
+3. AI ASSISTANT
+
+
+
+Implement:
+
+
+
+- Gemini AI integration through a secure backend.
+
+- Voice input.
+
+- Voice responses.
+
+- Male voice selection where supported.
+
+- Wake phrase support where technically permitted.
+
+- Customisable assistant settings.
+
+- Conversation history.
+
+- Text and voice interaction.
+
+- Online and genuine offline features.
+
+- Voice-controlled app launching through authorised Android intents.
+
+- Permission-based Android controls.
+
+
+
+Do not claim that unsupported phone controls work.
+
+
+
+4. LANGUAGE SYSTEM
+
+
+
+Preserve all 17 Indian language options, including:
+
+
+
+- Kannada.
+
+- Uttara Kannada Kannada language preference.
+
+- Hindi.
+
+- English.
+
+- Other existing configured Indian languages.
+
+
+
+Requirements:
+
+
+
+- Automatic language detection.
+
+- Respond in the user's selected language.
+
+- Mixed-language conversation support.
+
+- Voice language selection.
+
+- Script-specific fonts.
+
+- Proper Kannada rendering.
+
+- Proper right-to-left support where applicable.
+
+
+
+5. TYPOGRAPHY SETTINGS
+
+
+
+Build a complete typography settings screen.
+
+
+
+Users can:
+
+
+
+- Choose font families.
+
+- Change font size.
+
+- Change font weight.
+
+- Preview fonts.
+
+- Restore defaults.
+
+- Change font through supported voice commands.
+
+
+
+Preserve script-specific fallback fonts. Never force Orbitron or another Latin font onto Kannada or other unsupported scripts.
+
+
+
+6. REMOVE THE DATA MARKETPLACE
+
+
+
+Completely remove the previous Data Marketplace interface, menu item, navigation destination and marketplace branding.
+
+
+
+Replace it with:
+
+
+
+PROTON AI DATA REWARDS
+
+
+
+This must be a rewards and research contribution platform, not a marketplace where users directly trade personal information.
+
+
+
+7. AI DATA REWARDS — THREE CATEGORIES
+
+
+
+Create three separate sections.
+
+
+
+A. SURVEYS AND RESEARCH DATA
+
+
+
+Features:
+
+
+
+- Voluntary surveys.
+
+- Research questionnaires.
+
+- Product feedback.
+
+- Approved research activities.
+
+- Completion tracking.
+
+- Estimated reward display.
+
+- Eligibility checks.
+
+- Verified reward credits.
+
+
+
+Only approved providers and properly licensed research activities may be used.
+
+
+
+Do not invent survey providers or guaranteed earnings.
+
+
+
+B. USER-PROVIDED PERSONAL INFORMATION
+
+
+
+Create a voluntary information contribution section.
+
+
+
+Requirements:
+
+
+
+- Clearly explain every requested information field.
+
+- Explain why the information is requested.
+
+- Explain who can access it.
+
+- Obtain informed, specific consent.
+
+- Collect the minimum information necessary.
+
+- Avoid sensitive personal information.
+
+- Do not collect passwords, banking credentials, private messages, call records or contact lists.
+
+- Provide access, correction and deletion controls where applicable.
+
+- Provide consent withdrawal.
+
+- Do not sell identifiable personal information indiscriminately.
+
+
+
+Only appropriately anonymised or aggregated research outputs may be considered for approved use under a lawful arrangement.
+
+
+
+Add age-appropriate protections and any legally required parent or guardian consent. Do not expose minors to commercial personal-data collection without the required safeguards.
+
+
+
+AI must assess data quality, not invent a monetary value or promise a payment.
+
+
+
+C. UNUSED MOBILE INTERNET DATA / BANDWIDTH
+
+
+
+Create a separate informational section called:
+
+
+
+UNUSED DATA & CONNECTIVITY
+
+
+
+Features:
+
+
+
+- Display educational information about unused mobile data.
+
+- Explain that ordinary mobile plan allowances are not automatically transferable or resellable.
+
+- Check whether the carrier officially supports data gifting or transfer.
+
+- Link users to official carrier information where available.
+
+- Show connectivity diagnostics only with permission.
+
+- Provide clear privacy and network-use information.
+
+
+
+STRICT RESTRICTIONS:
+
+
+
+- Do not create residential proxy services.
+
+- Do not secretly route third-party traffic through users' devices.
+
+- Do not sell users' SIM connections.
+
+- Do not install hidden background network-sharing services.
+
+- Do not bypass carrier restrictions.
+
+- Do not claim that unused data can automatically be converted into cash.
+
+
+
+Do not credit rewards for bandwidth unless a separately approved, lawful and carrier-authorised programme exists.
+
+
+
+8. AI DATA PROCESSING ENGINE
+
+
+
+Build a secure AI-assisted processing system.
+
+
+
+Functions:
+
+
+
+- Data quality assessment.
+
+- Duplicate detection.
+
+- Relevance classification.
+
+- Data validation.
+
+- Appropriate anonymisation.
+
+- Consent verification.
+
+- Research categorisation.
+
+- Secure storage.
+
+- Retention controls.
+
+- Deletion workflows.
+
+
+
+AI must never:
+
+
+
+- Invent completed activities.
+
+- Create fake earnings.
+
+- Treat personal data as automatically saleable.
+
+- Guarantee that a contribution has a buyer.
+
+- Approve its own unverified financial transactions.
+
+
+
+9. REWARD CALCULATION SYSTEM
+
+
+
+Create configurable reward rules for approved surveys and research activities.
+
+
+
+Example planning ranges, not guaranteed market rates:
+
+
+
+- Short surveys: ₹2–₹20.
+
+- Detailed surveys: ₹10–₹100.
+
+- Product feedback: ₹5–₹50.
+
+- Specialised research: individually funded campaign rates.
+
+
+
+Only credit rewards after provider verification and confirmation that the campaign is funded.
+
+
+
+Keep three separate balances:
+
+
+
+1. Pending rewards.
+
+2. Available funded rewards.
+
+3. Successfully paid rewards.
+
+
+
+Never let the Android client directly increase available balances.
+
+
+
+10. REVENUE AND FINANCIAL MANAGEMENT
+
+
+
+PROTON's customer payouts must be funded by actual revenue or properly funded campaigns.
+
+
+
+Possible legitimate revenue sources:
+
+
+
+- Approved survey providers.
+
+- Research organisations.
+
+- Funded research campaigns.
+
+- Properly contracted product-feedback programmes.
+
+
+
+Do not invent buyers or claim that companies have paid without verified transactions.
+
+
+
+Initial configurable example allocation:
+
+
+
+- 70% customer rewards.
+
+- 20% platform revenue.
+
+- 10% operating costs.
+
+
+
+These percentages are illustrative and must be configurable.
+
+
+
+Apply the distribution only to eligible revenue actually received, accounting for fees, refunds and other obligations.
+
+
+
+11. FINANCIAL SEPARATION
+
+
+
+CRITICAL:
+
+
+
+Keep the following financially separate:
+
+
+
+- Owner's personal bank account.
+
+- PROTON business funds.
+
+- Customer reward liabilities.
+
+- Operational expenses.
+
+
+
+Customer withdrawals must not automatically debit the owner's personal bank account.
+
+
+
+Use a properly arranged business account and approved payout provider.
+
+
+
+Maintain:
+
+
+
+- Financial ledger.
+
+- Revenue reconciliation.
+
+- Reward liability reports.
+
+- Payout records.
+
+- Refund records.
+
+- Audit logs.
+
+
+
+Never allow an unfunded withdrawal.
+
+
+
+12. UPI AND BANK WITHDRAWALS
+
+
+
+Support:
+
+
+
+- UPI payout.
+
+- Bank transfer.
+
+
+
+Implement:
+
+
+
+- Payout destination verification.
+
+- Available balance validation.
+
+- Configurable minimum withdrawal.
+
+- Unique transaction IDs.
+
+- Duplicate request protection.
+
+- Secure payout API integration.
+
+- Payment status callbacks.
+
+- Failed payout handling.
+
+- Refund and reconciliation.
+
+
+
+Never request a UPI PIN, banking password or banking OTP.
+
+
+
+Do not promise withdrawals within 2–5 minutes unless the provider contract and verified settlement process support that claim.
+
+
+
+Use sandbox mode until all required approvals and integrations exist.
+
+
+
+13. WALLET DASHBOARD
+
+
+
+Create a professional wallet with:
+
+
+
+- Total verified rewards.
+
+- Pending balance.
+
+- Available balance.
+
+- Paid amount.
+
+- Withdrawal history.
+
+- Transaction details.
+
+- Reward breakdown.
+
+- Payout status.
+
+- Failed transaction information.
+
+
+
+Use a secure server-side ledger.
+
+
+
+14. PREMIUM SUBSCRIPTION
+
+
+
+Create a configurable premium membership system.
+
+
+
+Include:
+
+
+
+- Premium feature descriptions.
+
+- Subscription status.
+
+- Renewal information.
+
+- Payment verification.
+
+- Cancellation.
+
+- Refund information.
+
+- Server-side entitlement verification.
+
+
+
+Do not falsely advertise features or collect payments before the payment integration is approved.
+
+
+
+Do not promise that premium users earn guaranteed money.
+
+
+
+15. TRADING EDUCATION AND ANALYSIS
+
+
+
+Preserve the requested trading education module.
+
+
+
+Include:
+
+
+
+- Market information from approved data sources.
+
+- Timestamped information.
+
+- Educational technical indicators.
+
+- Chart explanations.
+
+- Risk information.
+
+- Paper trading.
+
+- Historical analysis.
+
+
+
+Do not guarantee profits or execute financial trades without an appropriately authorised arrangement.
+
+
+
+If premium access is enabled, use verified subscription entitlements.
+
+
+
+16. SECURITY AND BUG FIXING
+
+
+
+Conduct a full project audit.
+
+
+
+Fix:
+
+
+
+- App not opening.
+
+- Missing launcher icon.
+
+- Incorrect AndroidManifest configuration.
+
+- Duplicate typing.
+
+- Slow keyboard input.
+
+- Password visibility issues.
+
+- Floating bubble lag.
+
+- Blank dashboard.
+
+- Broken navigation.
+
+- Duplicate click listeners.
+
+- Firebase errors.
+
+- Authentication errors.
+
+- Incorrect API handling.
+
+- Memory leaks.
+
+- Crashes.
+
+- Background-service issues.
+
+- Layout problems.
+
+- Build errors.
+
+
+
+Security:
+
+
+
+- Secure authentication.
+
+- Backend API validation.
+
+- Role-based access control.
+
+- Secure token handling.
+
+- No API secrets inside APK.
+
+- HTTPS.
+
+- Firebase App Check.
+
+- Rate limiting.
+
+- Input validation.
+
+- Audit logging.
+
+- Privacy controls.
+
+- Secure account deletion.
+
+
+
+Do not claim that malware, vulnerabilities or bugs are completely absent. Report actual scan and test results.
+
+
+
+17. BATTERY AND PERFORMANCE OPTIMISATION
+
+
+
+Optimise for:
+
+
+
+- Realme C53.
+
+- Low-memory Android phones.
+
+- Different screen sizes.
+
+- Different Android versions.
+
+- Battery-efficient background operation.
+
+
+
+Requirements:
+
+
+
+- Avoid unnecessary background services.
+
+- Use Android-supported scheduling.
+
+- Avoid continuous network polling.
+
+- Cache suitable data.
+
+- Use efficient image loading.
+
+- Recycle resources properly.
+
+- Avoid memory leaks.
+
+- Pause invisible animations.
+
+- Use pagination for large lists.
+
+- Handle poor internet connections.
+
+
+
+18. BACKEND AND DATABASE
+
+
+
+Use:
+
+
+
+- Firebase Authentication.
+
+- Cloud Firestore.
+
+- Cloud Functions.
+
+- Firebase App Check.
+
+- Secure HTTPS APIs.
+
+- Approved AI provider integration.
+
+
+
+Suggested collections:
+
+
+
+- users
+
+- surveys
+
+- research_campaigns
+
+- submissions
+
+- consent_records
+
+- data_quality_results
+
+- rewards
+
+- wallets
+
+- reward_ledger
+
+- withdrawals
+
+- payout_events
+
+- revenue_records
+
+- subscriptions
+
+- audit_logs
+
+
+
+Keep payment credentials and provider secrets on the backend.
+
+
+
+Use idempotent financial operations and transaction-safe updates.
+
+
+
+19. ADMIN PANEL
+
+
+
+Create secure administrator tools for:
+
+
+
+- User management.
+
+- Campaign management.
+
+- Survey provider configuration.
+
+- Research activity verification.
+
+- Data consent monitoring.
+
+- Data quality reports.
+
+- Reward funding.
+
+- Wallet reconciliation.
+
+- Withdrawal monitoring.
+
+- Refund management.
+
+- Fraud review.
+
+- Revenue reports.
+
+- Audit logs.
+
+
+
+Use administrator roles and strict access permissions.
+
+
+
+20. LEGAL AND PRODUCTION REQUIREMENTS
+
+
+
+Before production:
+
+
+
+- Obtain approved survey and research-provider agreements.
+
+- Obtain payment-provider approval.
+
+- Arrange appropriate business and financial accounts.
+
+- Review Indian data protection and consumer requirements.
+
+- Review tax and accounting obligations.
+
+- Apply age restrictions and guardian-consent requirements where applicable.
+
+- Publish accurate privacy policy and terms.
+
+- Explain reward eligibility and payout conditions.
+
+
+
+Do not pretend that a sandbox integration is a live service.
+
+
+
+21. TESTING
+
+
+
+Test:
+
+
+
+- App installation and launch.
+
+- Every screen and navigation route.
+
+- All language options.
+
+- Voice input and output.
+
+- Floating assistant states.
+
+- Survey submission.
+
+- Consent withdrawal.
+
+- Duplicate submission protection.
+
+- AI quality assessment.
+
+- Wallet calculations.
+
+- Reward funding limits.
+
+- UPI sandbox payouts.
+
+- Bank sandbox payouts.
+
+- Failed payout recovery.
+
+- Authentication.
+
+- Account deletion.
+
+- Low-memory performance.
+
+- Battery consumption.
+
+- Offline behaviour.
+
+
+
+Do not mark a test as passed unless it was actually executed.
+
+
+
+22. APK AND FINAL DELIVERY
+
+
+
+Prepare:
+
+
+
+- Complete Android Java source.
+
+- Required XML layouts.
+
+- Backend configuration instructions.
+
+- Firebase setup instructions.
+
+- Test instructions.
+
+- Debug APK build.
+
+- Release AAB preparation.
+
+- Play Store readiness checklist.
+
+
+
+First inspect the existing project and report its current structure and errors.
+
+
+
+Then implement in stages without breaking existing features.
+
+
+
+At the end, provide:
+
+
+
+1. Files created.
+
+2. Files modified.
+
+3. Bugs fixed.
+
+4. Features completed.
+
+5. Integrations still awaiting approval.
+
+6. Tests actually performed.
+
+7. Build result.
+
+8. Exact next steps to launch PROTON 2.0.

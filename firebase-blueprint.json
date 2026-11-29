@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Server-provisioned platform administrator designation.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Permanent server-side customer profile supporting reinstall rehydration and lawful financial record retention.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "maskedEmail": { "type": "string" },
+        "maskedPhone": { "type": "string" },
+        "verificationStatus": { "type": "string" },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "ANONYMIZED_CLOSED", "SUSPENDED"] },
+        "premiumActive": { "type": "boolean" },
+        "retentionHold": { "type": "boolean" },
+        "registrationAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "maskedEmail", "maskedPhone", "verificationStatus", "accountStatus", "premiumActive", "retentionHold", "registrationAt", "updatedAt"]
+    },
+    "PayoutDestination": {
+      "title": "PayoutDestination",
+      "description": "Encrypted customer bank account and UPI destination metadata (never stores UPI PINs or banking OTPs).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "methodType": { "type": "string", "enum": ["UPI", "BANK_IMPS"] },
+        "accountHolderName": { "type": "string" },
+        "maskedAccountOrUpi": { "type": "string" },
+        "maskedUpiId": { "type": "string" },
+        "ifscCode": { "type": "string" },
+        "maskedMobileNumber": { "type": "string" },
+        "mobileVerified": { "type": "boolean" },
+        "encryptedPayload": { "type": "string" },
+        "kycAttested": { "type": "boolean" },
+        "adultOrGuardianConfirmed": { "type": "boolean" },
+        "verificationStatus": { "type": "string", "enum": ["UNVERIFIED_KYC_REQUIRED", "PENDING_PROVIDER_CHECK", "VERIFIED"] },
+        "verificationNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "methodType", "accountHolderName", "maskedAccountOrUpi", "maskedUpiId", "maskedMobileNumber", "mobileVerified", "encryptedPayload", "kycAttested", "adultOrGuardianConfirmed", "verificationStatus", "verificationNote", "createdAt", "updatedAt"]
+    },
+    "DataSaleTransaction": {
+      "title": "DataSaleTransaction",
+      "description": "Server-recorded data marketplace transaction with integer-paise 75/25 split.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "operatorId": { "type": "string", "enum": ["AIRTEL", "JIO", "VI", "BSNL", "OTHER"] },
+        "planCategory": { "type": "string", "enum": ["FIXED_QUOTA", "UNLIMITED_PLAN"] },
+        "dataMb": { "type": "integer" },
+        "grossPaise": { "type": "integer" },
+        "customerSharePaise": { "type": "integer" },
+        "platformCommissionPaise": { "type": "integer" },
+        "splitApplied": { "type": "boolean" },
+        "serverVerified": { "type": "boolean" },
+        "operatorRefId": { "type": "string" },
+        "status": { "type": "string", "enum": ["INITIATED", "OPERATOR_TRANSFER_PENDING", "VERIFIED_SUCCESS", "FAILED", "REVERSED"] },
+        "ownerSettlementStatus": { "type": "string", "enum": ["UNVERIFIED_AUTHORIZATION_REQUIRED", "HELD_IN_ESCROW", "SETTLED"] },
+        "statusNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "idempotencyKey", "operatorId", "planCategory", "dataMb", "grossPaise", "customerSharePaise", "platformCommissionPaise", "splitApplied", "serverVerified", "status", "ownerSettlementStatus", "statusNote", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRecord": {
+      "title": "WithdrawalRecord",
+      "description": "Automatic full-balance payout record (minimum ₹200 / 20000 paise) with retry and reconciliation state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "destinationId": { "type": "string" },
+        "methodType": { "type": "string", "enum": ["UPI", "BANK_IMPS"] },
+        "maskedDestination": { "type": "string" },
+        "amountPaise": { "type": "integer" },
+        "workflowStep": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PROCESSING", "PENDING", "SUCCESSFUL", "FAILED", "REVERSED"] },
+        "providerStatusMessage": { "type": "string" },
+        "estimatedResolutionText": { "type": "string" },
+        "providerReferenceId": { "type": "string" },
+        "retryCount": { "type": "integer" },
+        "maxRetries": { "type": "integer" },
+        "retryableFailure": { "type": "boolean" },
+        "failureCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "idempotencyKey", "destinationId", "methodType", "maskedDestination", "amountPaise", "workflowStep", "status", "providerStatusMessage", "estimatedResolutionText", "retryCount", "maxRetries", "retryableFailure", "createdAt", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Immutable append-only double-entry accounting journal row.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "transactionRefId": { "type": "string" },
+        "accountCode": { "type": "string" },
+        "side": { "type": "string", "enum": ["DEBIT", "CREDIT"] },
+        "amountPaise": { "type": "integer" },
+        "currency": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "transactionRefId", "accountCode", "side", "amountPaise", "currency", "description", "createdAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable compliance and security audit trail entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actionType": { "type": "string" },
+        "entityType": { "type": "string" },
+        "entityId": { "type": "string" },
+        "summary": { "type": "string" },
+        "beforeState": { "type": "string" },
+        "afterState": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "actorUid", "actionType", "entityType", "entityId", "summary", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer dispute or payout support ticket.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string" },
+        "relatedTxId": { "type": "string" },
+        "subject": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["LOCAL_DRAFT_PENDING_SYNC", "SUBMITTED", "IN_REVIEW", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "subject", "description", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Admin role assignment documents."
+    },
+    "/customers/{userId}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "Permanent customer profile documents indexed by Firebase UID."
+    },
+    "/customers/{userId}/payout_destinations/{destinationId}": {
+      "schema": { "$ref": "#/entities/PayoutDestination" },
+      "description": "Customer-owned encrypted bank/UPI payout destinations."
+    },
+    "/customers/{userId}/data_sales/{transactionId}": {
+      "schema": { "$ref": "#/entities/DataSaleTransaction" },
+      "description": "Customer-owned data marketplace sale transactions."
+    },
+    "/customers/{userId}/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRecord" },
+      "description": "Customer-owned automatic full-sweep withdrawals (min ₹200)."
+    },
+    "/customers/{userId}/ledger_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Append-only double-entry ledger entries."
+    },
+    "/customers/{userId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable financial and security audit trail."
+    },
+    "/customers/{userId}/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support and payout dispute tickets."
+    }
+  }
+}
