@@ -40,10 +40,12 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -91,13 +93,16 @@ fun NeuralCoreSphere(
     performanceProfile: PerformanceProfile = PerformanceProfile.AUTO
 ) {
     val context = LocalContext.current
+    val isInspectionMode = LocalInspectionMode.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val motion = remember { SphereMotionController() }
 
     var frameTickNanos by remember { mutableLongStateOf(0L) }
     var isLifecycleActive by remember { mutableStateOf(true) }
     var isPowerSaveMode by remember {
-        val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val pm = if (isInspectionMode) null else {
+            runCatching { context.getSystemService(Context.POWER_SERVICE) as? PowerManager }.getOrNull()
+        }
         mutableStateOf(pm?.isPowerSaveMode == true)
     }
 
@@ -116,11 +121,16 @@ fun NeuralCoreSphere(
     var cachedOuterRect by remember { mutableStateOf(Rect.Zero) }
     var cachedGlassRect by remember { mutableStateOf(Rect.Zero) }
 
-    DisposableEffect(lifecycleOwner, context) {
+    DisposableEffect(lifecycleOwner, context, isInspectionMode) {
+        if (isInspectionMode) {
+            return@DisposableEffect onDispose { }
+        }
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> {
-                    val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                    val pm = runCatching {
+                        context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                    }.getOrNull()
                     isPowerSaveMode = pm?.isPowerSaveMode == true
                     isLifecycleActive = true
                 }
@@ -133,25 +143,26 @@ fun NeuralCoreSphere(
         val powerReceiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
                 if (intent?.action == PowerManager.ACTION_POWER_SAVE_MODE_CHANGED) {
-                    val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                    val pm = runCatching {
+                        context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                    }.getOrNull()
                     isPowerSaveMode = pm?.isPowerSaveMode == true
                 }
             }
         }
         val filter = IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(powerReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("UnspecifiedRegisterReceiverFlag")
-            context.registerReceiver(powerReceiver, filter)
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.registerReceiver(powerReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                @Suppress("UnspecifiedRegisterReceiverFlag")
+                context.registerReceiver(powerReceiver, filter)
+            }
         }
 
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            try {
-                context.unregisterReceiver(powerReceiver)
-            } catch (_: Exception) {
-            }
+            runCatching { context.unregisterReceiver(powerReceiver) }
         }
     }
 
@@ -161,6 +172,7 @@ fun NeuralCoreSphere(
         performanceProfile == PerformanceProfile.BATTERY_SAVER
 
     LaunchedEffect(
+        isInspectionMode,
         isLifecycleActive,
         state,
         effectiveReducedDetail,
@@ -168,6 +180,11 @@ fun NeuralCoreSphere(
         reducedMotion,
         performanceProfile
     ) {
+        if (isInspectionMode) {
+            motion.advance(0.016f, state)
+            frameTickNanos = 1L
+            return@LaunchedEffect
+        }
         if (!isLifecycleActive || !animationsEnabled) return@LaunchedEffect
         var lastUiUpdateNanos = 0L
         val minStepNanos = when {
@@ -560,5 +577,20 @@ private fun DrawScope.drawTilted3DEllipseRing(
             size = arcSize,
             style = Stroke(width = strokePx, cap = StrokeCap.Round)
         )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF05070D)
+@Composable
+private fun NeuralCoreSpherePreview() {
+    com.example.ui.theme.ProtonTheme(darkTheme = true) {
+        Box(modifier = Modifier.size(200.dp), contentAlignment = Alignment.Center) {
+            NeuralCoreSphere(
+                state = NeuralCoreState.LISTENING,
+                size = 176.dp,
+                lowRamMode = false,
+                onClick = {}
+            )
+        }
     }
 }

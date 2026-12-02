@@ -15,11 +15,19 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.example.domain.model.OhlcvCandle
 import com.example.domain.model.TechnicalAnalysisSummary
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.ui.theme.AlertCrimson
 import com.example.ui.theme.CautionAmber
 import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.ElectricCyan
 import com.example.ui.theme.NeonViolet
+import com.example.ui.theme.ProtonTheme
 import com.example.ui.theme.TerminalGreen
 import kotlin.math.max
 
@@ -37,12 +45,27 @@ fun CandlestickAndOverlayChart(
     val smaPath = remember { Path() }
     val emaPath = remember { Path() }
 
+    if (visibleCandles.isEmpty()) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(210.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "No OHLCV candle bars available for chart preview.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        return
+    }
+
     Canvas(
         modifier = modifier
             .fillMaxWidth()
             .height(210.dp)
     ) {
-        if (visibleCandles.isEmpty()) return@Canvas
         val minPrice = visibleCandles.minOf { it.low }
         val maxPrice = visibleCandles.maxOf { it.high }
         val range = max(0.01, maxPrice - minPrice)
@@ -172,6 +195,42 @@ fun RsiSubChart(
         }
         if (started) {
             drawPath(path = rsiPath, color = CautionAmber, style = Stroke(width = 2.dp.toPx()))
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF101827, widthDp = 360)
+@Composable
+private fun TradingChartsPreview() {
+    val sampleCandles = remember {
+        (0 until 24).map { idx ->
+            val base = 24100.0 + idx * 14.0 + if (idx % 3 == 0) -25.0 else 18.0
+            OhlcvCandle(
+                timestampSec = 1_700_000_000L + idx * 86_400L,
+                open = base - 12.0,
+                high = base + 34.0,
+                low = base - 28.0,
+                close = base + if (idx % 4 == 0) -10.0 else 16.0,
+                volume = 120_000L + idx * 4_500L
+            )
+        }
+    }
+    val sma = remember(sampleCandles) { sampleCandles.map { it.close - 18.0 } }
+    val ema = remember(sampleCandles) { sampleCandles.map { it.close - 6.0 } }
+    val rsi = remember(sampleCandles) { sampleCandles.indices.map { 42.0 + (it % 7) * 4.5 } }
+
+    ProtonTheme(darkTheme = true) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            CandlestickAndOverlayChart(
+                candles = sampleCandles,
+                indicators = TechnicalAnalysisSummary(
+                    sma20Series = sma,
+                    ema9Series = ema,
+                    rsiSeries = rsi
+                ),
+                showCandlesticks = true
+            )
+            RsiSubChart(rsiSeries = rsi)
         }
     }
 }

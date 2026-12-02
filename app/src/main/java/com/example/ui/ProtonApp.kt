@@ -2,8 +2,12 @@ package com.example.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Color as AndroidColor
 import android.os.Build
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -12,11 +16,17 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CandlestickChart
@@ -42,6 +52,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,7 +61,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -212,6 +225,38 @@ fun ProtonApp(
         }
     }
 
+    val isInspectionMode = LocalInspectionMode.current
+    if (!isInspectionMode && context is ComponentActivity) {
+        SideEffect {
+            val barStyle = if (settings.darkTheme) {
+                SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+            } else {
+                SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+            }
+            context.enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+        }
+    }
+
+    val isPrimaryRoute = remember(currentRoute) {
+        primaryNavItems.any { it.route == currentRoute }
+    }
+    val topBarSubtitle = remember(currentRoute) {
+        when (currentRoute) {
+            ProtonRoutes.DASHBOARD -> "The Ultimate AI Assistant"
+            ProtonRoutes.ASSISTANT -> "Neural Voice & 17 Languages"
+            ProtonRoutes.TRADING -> "NSE / BSE Trading Education"
+            ProtonRoutes.REELS -> "Authorized Reels Feed"
+            ProtonRoutes.MEMBERSHIP -> "PROTON Premium & Trial"
+            ProtonRoutes.DATA_REWARDS -> "AI Data Rewards & Wallet"
+            ProtonRoutes.FONT_SETTINGS -> "Font & Appearance"
+            ProtonRoutes.BATTERY_SETTINGS -> "Battery & Performance"
+            ProtonRoutes.ADMIN_DASHBOARD -> "Admin Operations Console"
+            ProtonRoutes.PROFILE -> "Account & Cloud Sync"
+            ProtonRoutes.SETTINGS -> "Settings & Offline Vault"
+            else -> "The Ultimate AI Assistant"
+        }
+    }
+
     ProtonTheme(
         darkTheme = settings.darkTheme,
         fontPreset = settings.fontPreset,
@@ -247,17 +292,38 @@ fun ProtonApp(
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 topBar = {
                     TopAppBar(
+                        navigationIcon = {
+                            if (!isPrimaryRoute) {
+                                IconButton(
+                                    onClick = {
+                                        if (!navController.popBackStack()) {
+                                            navigateTo(ProtonRoutes.DASHBOARD)
+                                        }
+                                    },
+                                    modifier = Modifier.testTag("topbar_back_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = "Navigate Back"
+                                    )
+                                }
+                            }
+                        },
                         title = {
                             Column {
                                 Text(
                                     text = "PROTON 2.0",
                                     style = MaterialTheme.typography.displaySmall,
-                                    color = IceBlue
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "The Ultimate AI Assistant",
+                                    text = topBarSubtitle,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = IceBlueBright.copy(alpha = 0.85f)
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         },
@@ -304,11 +370,19 @@ fun ProtonApp(
                     }
                 }
             ) { innerPadding ->
+                val railSafeModifier = if (useRail) {
+                    Modifier.windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+                    )
+                } else {
+                    Modifier
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
                         .consumeWindowInsets(innerPadding)
+                        .then(railSafeModifier)
                 ) {
                     if (useRail) {
                         NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
@@ -331,7 +405,9 @@ fun ProtonApp(
                         exitTransition = { ExitTransition.None },
                         popEnterTransition = { EnterTransition.None },
                         popExitTransition = { ExitTransition.None },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
                     ) {
                         composable(ProtonRoutes.DASHBOARD) {
                             val dashboardUiState by viewModel.dashboardUiState.collectAsStateWithLifecycle()
