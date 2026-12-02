@@ -1,13 +1,16 @@
 package com.example.data.repository
 
 import android.content.Context
+import androidx.room.withTransaction
 import com.example.data.local.AuditLogEntity
 import com.example.data.local.DataSaleTransactionEntity
 import com.example.data.local.DoubleEntryLedgerEntity
 import com.example.data.local.PayoutDestinationEntity
 import com.example.data.local.PayoutVaultCrypto
+import com.example.data.local.PersonalConsentEntity
 import com.example.data.local.ProtonDao
 import com.example.data.local.ProtonDatabase
+import com.example.data.local.RewardSubmissionEntity
 import com.example.data.local.SupportComplaintEntity
 import com.example.data.local.WithdrawalRequestEntity
 import com.example.data.marketplace.InitiateSaleRequestDto
@@ -43,6 +46,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.UUID
@@ -59,13 +64,22 @@ data class BackendMarketplaceSyncResult(
 class DataMarketplaceRepository(
     private val context: Context,
     private val dao: ProtonDao,
-    private val firestoreRepo: FirestoreCustomerRepository
+    private val firestoreRepo: FirestoreCustomerRepository,
+    private val db: ProtonDatabase? = null
 ) {
     constructor(context: Context) : this(
         context = context.applicationContext,
         dao = ProtonDatabase.getInstance(context).protonDao(),
-        firestoreRepo = FirestoreCustomerRepository(context.applicationContext)
+        firestoreRepo = FirestoreCustomerRepository(context.applicationContext),
+        db = ProtonDatabase.getInstance(context)
     )
+
+    private val marketplaceMutex = Mutex()
+
+    private suspend fun <T> runInTransaction(block: suspend () -> T): T {
+        val database = db
+        return if (database != null) database.withTransaction { block() } else block()
+    }
 
     val dataSales: Flow<List<DataSaleTransaction>> = dao.observeDataSales().map { list ->
         list.map { it.toDomain() }
@@ -97,14 +111,59 @@ class DataMarketplaceRepository(
     suspend fun rehydrateFromCloud(): Result<CloudRehydrationBundle> = withContext(Dispatchers.IO) {
         val result = firestoreRepo.rehydrateCustomerWorkspace()
         result.onSuccess { bundle ->
-            bundle.destinations.forEach { dao.upsertPayoutDestination(it.toEntity()) }
-            bundle.sales.forEach { dao.upsertDataSale(it.toEntity()) }
-            bundle.withdrawals.forEach { dao.upsertWithdrawal(it.toEntity()) }
-            bundle.ledgerEntries.forEach { entry ->
-                runCatching { dao.insertLedgerEntries(listOf(entry.toEntity())) }
+            val existingConsentsById = dao.observePersonalConsents().first().associateBy { it.consentId }
+            runInTransaction {
+                bundle.destinations.forEach { dao.upsertPayoutDestination(it.toEntity()) }
+                bundle.sales.forEach { dao.upsertDataSale(it.toEntity()) }
+                bundle.withdrawals.forEach { dao.upsertWithdrawal(it.toEntity()) }
+                if (bundle.ledgerEntries.isNotEmpty()) {
+                    dao.insertLedgerEntriesIgnoreConflicts(bundle.ledgerEntries.map { it.toEntity() })
+                }
+                bundle.supportTickets.forEach { dao.upsertSupportTicket(it.toEntity()) }
+                dao.insertAuditLogs(bundle.auditLogs.map { it.toEntity() })
+                bundle.rewardSubmissions.forEach { sub ->
+                    dao.upsertRewardSubmission(
+                        RewardSubmissionEntity(
+                            submissionId = sub.submissionId,
+                            idempotencyKey = sub.idempotencyKey,
+                            userId = sub.userId,
+                            campaignId = sub.campaignId,
+                            campaignTitle = sub.campaignTitle,
+                            providerName = sub.providerName,
+                            tierLabel = sub.tierLabel,
+                            estimatedPaise = sub.estimatedPaise,
+                            verifiedFundedPaise = sub.verifiedFundedPaise,
+                            verificationState = sub.verificationState.name,
+                            answersSummary = sub.answersSummary,
+                            qualityScore = sub.qualityScore,
+                            statusNote = sub.statusNote,
+                            createdAtEpochMs = sub.createdAtEpochMs,
+                            updatedAtEpochMs = sub.updatedAtEpochMs
+                        )
+                    )
+                }
+                bundle.consentRecords.forEach { rec ->
+                    val preservedValue = existingConsentsById[rec.consentId]?.providedValue.orEmpty()
+                    dao.upsertPersonalConsent(
+                        PersonalConsentEntity(
+                            consentId = rec.consentId,
+                            userId = rec.userId,
+                            fieldType = rec.fieldType.name,
+                            providedValue = preservedValue,
+                            purposeExplanation = rec.purposeExplanation,
+                            accessScope = rec.accessScope,
+                            isAdultOrGuardianConfirmed = rec.isAdultOrGuardianConfirmed,
+                            consentGranted = rec.consentGranted,
+                            anonymizationHash = rec.anonymizationHash,
+                            qualityScore = rec.qualityScore,
+                            qualityFeedback = rec.qualityFeedback,
+                            withdrawnAtEpochMs = rec.withdrawnAtEpochMs,
+                            createdAtEpochMs = rec.createdAtEpochMs,
+                            updatedAtEpochMs = rec.updatedAtEpochMs
+                        )
+                    )
+                }
             }
-            bundle.supportTickets.forEach { dao.upsertSupportTicket(it.toEntity()) }
-            dao.insertAuditLogs(bundle.auditLogs.map { it.toEntity() })
         }
         result
     }
@@ -397,8 +456,10 @@ class DataMarketplaceRepository(
                     existingEntries = existingEntries,
                     nowMs = now
                 ).getOrThrow()
-                dao.insertDataSale(applied.first.toEntity())
-                dao.insertLedgerEntries(applied.second.map { it.toEntity() })
+                runInTransaction {
+                    dao.upsertDataSale(applied.first.toEntity())
+                    dao.insertLedgerEntriesIgnoreConflicts(applied.second.map { it.toEntity() })
+                }
                 appendAuditLog(
                     userId = user.userId,
                     actionType = "DATA_SALE_VERIFIED",
@@ -410,7 +471,7 @@ class DataMarketplaceRepository(
                 maybeTriggerAutoSweepAfterSale(user)
                 Result.success(applied.first)
             } else {
-                dao.insertDataSale(draft.toEntity())
+                dao.upsertDataSale(draft.toEntity())
                 appendAuditLog(
                     userId = user.userId,
                     actionType = "DATA_SALE_PENDING",
@@ -445,63 +506,72 @@ class DataMarketplaceRepository(
         user: LocalUserAccount?,
         destination: PayoutDestination?
     ): Result<WithdrawalRecord> = withContext(Dispatchers.IO) {
-        val sales = dao.observeDataSales().first().map { it.toDomain() }
-        val withdrawals = dao.observeWithdrawals().first().map { it.toDomain() }
-        val ledger = dao.observeLedgerEntries().first().map { it.toDomain() }
-        val summary = MarketplaceEngine.computeEarningsSummary(sales, withdrawals, ledger)
-        val idempotencyKey = "AUTO-WDR-${UUID.randomUUID()}"
+        marketplaceMutex.withLock {
+            val uid = user?.userId
+            val sales = dao.observeDataSales().first().map { it.toDomain() }
+                .filter { uid != null && it.userId == uid }
+            val withdrawals = dao.observeWithdrawals().first().map { it.toDomain() }
+                .filter { uid != null && it.userId == uid }
+            val userRefs = (sales.map { it.transactionId } + withdrawals.map { it.withdrawalId }).toSet()
+            val ledger = dao.observeLedgerEntries().first().map { it.toDomain() }
+                .filter { it.transactionRefId in userRefs }
+            val summary = MarketplaceEngine.computeEarningsSummary(sales, withdrawals, ledger)
+            val idempotencyKey = "AUTO-WDR-${UUID.randomUUID()}"
 
-        val prepared = MarketplaceEngine.triggerAutomaticFullSweepWithdrawal(
-            user = user,
-            destination = destination,
-            summary = summary,
-            existingWithdrawals = withdrawals,
-            idempotencyKey = idempotencyKey,
-            backendConfigured = MarketplaceBackendClient.isBackendConfigured()
-        )
-        if (prepared.isFailure) {
-            return@withContext Result.failure(prepared.exceptionOrNull()!!)
-        }
-        val (localRecord, reserveEntries) = prepared.getOrThrow()
-        val api = MarketplaceBackendClient.createServiceOrNull()
-            ?: return@withContext Result.failure(IllegalStateException("Backend service unavailable."))
-
-        return@withContext try {
-            val remote = api.initiateWithdrawal(
+            val prepared = MarketplaceEngine.triggerAutomaticFullSweepWithdrawal(
+                user = user,
+                destination = destination,
+                summary = summary,
+                existingWithdrawals = withdrawals,
                 idempotencyKey = idempotencyKey,
-                body = InitiateWithdrawalRequestDto(
-                    userId = user!!.userId,
-                    destinationId = destination!!.destinationId,
-                    amountPaise = localRecord.amountPaise
-                )
+                backendConfigured = MarketplaceBackendClient.isBackendConfigured()
             )
-            val syncedRecord = localRecord.copy(
-                withdrawalId = remote.withdrawalId,
-                providerReferenceId = remote.providerReferenceId,
-                providerStatusMessage = remote.providerMessage,
-                estimatedResolutionText = remote.estimatedResolution,
-                status = parseWithdrawalStatus(remote.status),
-                retryableFailure = remote.retryableFailure,
-                failureCode = remote.failureCode
-            )
-            dao.insertWithdrawal(syncedRecord.toEntity())
-            dao.insertLedgerEntries(reserveEntries.map { it.toEntity() })
-            firestoreRepo.syncWithdrawal(syncedRecord)
-            appendAuditLog(
-                userId = user.userId,
-                actionType = "AUTO_WITHDRAWAL_INITIATED",
-                entityType = "WithdrawalRecord",
-                entityId = syncedRecord.withdrawalId,
-                summary = "Full-balance sweep ${MarketplaceEngine.formatPaiseToInr(syncedRecord.amountPaise)} -> ${syncedRecord.maskedDestination} (${syncedRecord.status.name})"
-            )
-            if (syncedRecord.status == WithdrawalStatus.SUCCESSFUL || syncedRecord.status == WithdrawalStatus.FAILED) {
-                emitPayoutNotification(syncedRecord)
+            if (prepared.isFailure) {
+                return@withLock Result.failure(prepared.exceptionOrNull()!!)
             }
-            Result.success(syncedRecord)
-        } catch (e: Exception) {
-            Result.failure(
-                IllegalStateException("Automatic withdrawal paused due to network interruption (${e.localizedMessage ?: "timeout"}). Available balance untouched.")
-            )
+            val (localRecord, reserveEntries) = prepared.getOrThrow()
+            val api = MarketplaceBackendClient.createServiceOrNull()
+                ?: return@withLock Result.failure(IllegalStateException("Backend service unavailable."))
+
+            try {
+                val remote = api.initiateWithdrawal(
+                    idempotencyKey = idempotencyKey,
+                    body = InitiateWithdrawalRequestDto(
+                        userId = user!!.userId,
+                        destinationId = destination!!.destinationId,
+                        amountPaise = localRecord.amountPaise
+                    )
+                )
+                val syncedRecord = localRecord.copy(
+                    withdrawalId = remote.withdrawalId,
+                    providerReferenceId = remote.providerReferenceId,
+                    providerStatusMessage = remote.providerMessage,
+                    estimatedResolutionText = remote.estimatedResolution,
+                    status = parseWithdrawalStatus(remote.status),
+                    retryableFailure = remote.retryableFailure,
+                    failureCode = remote.failureCode
+                )
+                runInTransaction {
+                    dao.upsertWithdrawal(syncedRecord.toEntity())
+                    dao.insertLedgerEntriesIgnoreConflicts(reserveEntries.map { it.toEntity() })
+                }
+                firestoreRepo.syncWithdrawal(syncedRecord)
+                appendAuditLog(
+                    userId = user.userId,
+                    actionType = "AUTO_WITHDRAWAL_INITIATED",
+                    entityType = "WithdrawalRecord",
+                    entityId = syncedRecord.withdrawalId,
+                    summary = "Full-balance sweep ${MarketplaceEngine.formatPaiseToInr(syncedRecord.amountPaise)} -> ${syncedRecord.maskedDestination} (${syncedRecord.status.name})"
+                )
+                if (syncedRecord.status == WithdrawalStatus.SUCCESSFUL || syncedRecord.status == WithdrawalStatus.FAILED) {
+                    emitPayoutNotification(syncedRecord)
+                }
+                Result.success(syncedRecord)
+            } catch (e: Exception) {
+                Result.failure(
+                    IllegalStateException("Automatic withdrawal paused due to network interruption (${e.localizedMessage ?: "timeout"}). Available balance untouched.")
+                )
+            }
         }
     }
 
@@ -512,115 +582,133 @@ class DataMarketplaceRepository(
         if (user == null || user.userId != failedRecord.userId) {
             return@withContext Result.failure(IllegalStateException("Authenticated customer match required to retry payout."))
         }
-        val sales = dao.observeDataSales().first().map { it.toDomain() }
-        val withdrawals = dao.observeWithdrawals().first().map { it.toDomain() }
-        val ledger = dao.observeLedgerEntries().first().map { it.toDomain() }
-        val summary = MarketplaceEngine.computeEarningsSummary(sales, withdrawals, ledger)
+        marketplaceMutex.withLock {
+            val uid = user.userId
+            val sales = dao.observeDataSales().first().map { it.toDomain() }
+                .filter { it.userId == uid }
+            val withdrawals = dao.observeWithdrawals().first().map { it.toDomain() }
+                .filter { it.userId == uid }
+            val userRefs = (sales.map { it.transactionId } + withdrawals.map { it.withdrawalId }).toSet()
+            val ledger = dao.observeLedgerEntries().first().map { it.toDomain() }
+                .filter { it.transactionRefId in userRefs }
+            val summary = MarketplaceEngine.computeEarningsSummary(sales, withdrawals, ledger)
 
-        val prep = MarketplaceEngine.prepareSafeRetry(
-            failedRecord = failedRecord,
-            summary = summary,
-            existingWithdrawals = withdrawals,
-            backendConfigured = MarketplaceBackendClient.isBackendConfigured()
-        )
-        if (prep.isFailure) return@withContext Result.failure(prep.exceptionOrNull()!!)
-        val (retryRecord, reserveEntries) = prep.getOrThrow()
-        val api = MarketplaceBackendClient.createServiceOrNull()
-            ?: return@withContext Result.failure(IllegalStateException("Backend service unavailable."))
+            val prep = MarketplaceEngine.prepareSafeRetry(
+                failedRecord = failedRecord,
+                summary = summary,
+                existingWithdrawals = withdrawals,
+                backendConfigured = MarketplaceBackendClient.isBackendConfigured()
+            )
+            if (prep.isFailure) return@withLock Result.failure(prep.exceptionOrNull()!!)
+            val (retryRecord, reserveEntries) = prep.getOrThrow()
+            val api = MarketplaceBackendClient.createServiceOrNull()
+                ?: return@withLock Result.failure(IllegalStateException("Backend service unavailable."))
 
-        return@withContext try {
-            val remote = api.initiateWithdrawal(
-                idempotencyKey = retryRecord.idempotencyKey,
-                body = InitiateWithdrawalRequestDto(
-                    userId = user.userId,
-                    destinationId = retryRecord.destinationId,
-                    amountPaise = retryRecord.amountPaise
+            try {
+                val remote = api.initiateWithdrawal(
+                    idempotencyKey = retryRecord.idempotencyKey,
+                    body = InitiateWithdrawalRequestDto(
+                        userId = user.userId,
+                        destinationId = retryRecord.destinationId,
+                        amountPaise = retryRecord.amountPaise
+                    )
                 )
-            )
-            val updated = retryRecord.copy(
-                providerReferenceId = remote.providerReferenceId,
-                providerStatusMessage = remote.providerMessage,
-                estimatedResolutionText = remote.estimatedResolution,
-                status = parseWithdrawalStatus(remote.status),
-                retryableFailure = remote.retryableFailure,
-                failureCode = remote.failureCode,
-                updatedAtEpochMs = System.currentTimeMillis()
-            )
-            dao.upsertWithdrawal(updated.toEntity())
-            dao.insertLedgerEntries(reserveEntries.map { it.toEntity() })
-            firestoreRepo.syncWithdrawal(updated)
-            appendAuditLog(
-                userId = user.userId,
-                actionType = "WITHDRAWAL_SAFE_RETRY",
-                entityType = "WithdrawalRecord",
-                entityId = updated.withdrawalId,
-                summary = "Retry #${updated.retryCount} submitted for ${MarketplaceEngine.formatPaiseToInr(updated.amountPaise)}: ${updated.status.name}"
-            )
-            if (updated.status == WithdrawalStatus.SUCCESSFUL || updated.status == WithdrawalStatus.FAILED) {
-                emitPayoutNotification(updated)
+                val updated = retryRecord.copy(
+                    providerReferenceId = remote.providerReferenceId,
+                    providerStatusMessage = remote.providerMessage,
+                    estimatedResolutionText = remote.estimatedResolution,
+                    status = parseWithdrawalStatus(remote.status),
+                    retryableFailure = remote.retryableFailure,
+                    failureCode = remote.failureCode,
+                    updatedAtEpochMs = System.currentTimeMillis()
+                )
+                runInTransaction {
+                    dao.upsertWithdrawal(updated.toEntity())
+                    dao.insertLedgerEntriesIgnoreConflicts(reserveEntries.map { it.toEntity() })
+                }
+                firestoreRepo.syncWithdrawal(updated)
+                appendAuditLog(
+                    userId = user.userId,
+                    actionType = "WITHDRAWAL_SAFE_RETRY",
+                    entityType = "WithdrawalRecord",
+                    entityId = updated.withdrawalId,
+                    summary = "Retry #${updated.retryCount} submitted for ${MarketplaceEngine.formatPaiseToInr(updated.amountPaise)}: ${updated.status.name}"
+                )
+                if (updated.status == WithdrawalStatus.SUCCESSFUL || updated.status == WithdrawalStatus.FAILED) {
+                    emitPayoutNotification(updated)
+                }
+                Result.success(updated)
+            } catch (e: Exception) {
+                Result.failure(
+                    IllegalStateException("Safe retry paused due to network interruption (${e.localizedMessage ?: "timeout"}). Balance preserved.")
+                )
             }
-            Result.success(updated)
-        } catch (e: Exception) {
-            Result.failure(
-                IllegalStateException("Safe retry paused due to network interruption (${e.localizedMessage ?: "timeout"}). Balance preserved.")
-            )
         }
     }
 
-    suspend fun reconcilePendingWithdrawals(): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun reconcilePendingWithdrawals(userId: String? = null): Result<String> = withContext(Dispatchers.IO) {
         val api = MarketplaceBackendClient.createServiceOrNull()
             ?: return@withContext Result.failure(IllegalStateException("Cannot reconcile pending payouts while backend service is unconfigured."))
-        val pending = dao.observeWithdrawals().first()
-            .map { it.toDomain() }
-            .filter { it.status == WithdrawalStatus.PROCESSING || it.status == WithdrawalStatus.PENDING }
-        if (pending.isEmpty()) {
-            return@withContext Result.success("All withdrawals are already reconciled.")
-        }
-        var updatedCount = 0
-        val processedIds = mutableSetOf<String>()
-        for (item in pending) {
-            if (!MarketplaceBackendClient.isValidResourceId(item.withdrawalId)) continue
-            runCatching {
-                val remote = api.fetchWithdrawalStatus(item.withdrawalId)
-                val targetStatus = parseWithdrawalStatus(remote.status)
-                if (targetStatus != item.status) {
-                    val ledger = dao.observeLedgerEntries().first().map { it.toDomain() }
-                    val res = MarketplaceEngine.applyPayoutWebhookCallback(
-                        record = item,
-                        callbackEventId = "POLL-${item.withdrawalId}-${remote.status}",
-                        processedCallbackIds = processedIds,
-                        newStatus = targetStatus,
-                        providerReferenceId = remote.providerReferenceId,
-                        providerMessage = remote.providerMessage,
-                        estimatedResolution = remote.estimatedResolution,
-                        existingEntries = ledger,
-                        retryableFailure = remote.retryableFailure,
-                        failureCode = remote.failureCode
-                    )
-                    if (res.isSuccess) {
-                        val (updated, entries) = res.getOrThrow()
-                        dao.upsertWithdrawal(updated.toEntity())
-                        if (entries.isNotEmpty()) dao.insertLedgerEntries(entries.map { it.toEntity() })
-                        firestoreRepo.syncWithdrawal(updated)
-                        appendAuditLog(
-                            userId = updated.userId,
-                            actionType = "WITHDRAWAL_STATUS_${updated.status.name}",
-                            entityType = "WithdrawalRecord",
-                            entityId = updated.withdrawalId,
-                            summary = "Status ${item.status.name} -> ${updated.status.name}: ${updated.providerStatusMessage}"
+        marketplaceMutex.withLock {
+            val pending = dao.observeWithdrawals().first()
+                .map { it.toDomain() }
+                .filter {
+                    (userId == null || it.userId == userId) &&
+                        (it.status == WithdrawalStatus.PROCESSING || it.status == WithdrawalStatus.PENDING)
+                }
+            if (pending.isEmpty()) {
+                return@withLock Result.success("All withdrawals are already reconciled.")
+            }
+            var updatedCount = 0
+            val processedIds = mutableSetOf<String>()
+            for (item in pending) {
+                if (!MarketplaceBackendClient.isValidResourceId(item.withdrawalId)) continue
+                runCatching {
+                    val remote = api.fetchWithdrawalStatus(item.withdrawalId)
+                    val targetStatus = parseWithdrawalStatus(remote.status)
+                    if (targetStatus != item.status) {
+                        val ledger = dao.observeLedgerEntries().first().map { it.toDomain() }
+                        val res = MarketplaceEngine.applyPayoutWebhookCallback(
+                            record = item,
+                            callbackEventId = "POLL-${item.withdrawalId}-${remote.status}",
+                            processedCallbackIds = processedIds,
+                            newStatus = targetStatus,
+                            providerReferenceId = remote.providerReferenceId,
+                            providerMessage = remote.providerMessage,
+                            estimatedResolution = remote.estimatedResolution,
+                            existingEntries = ledger,
+                            retryableFailure = remote.retryableFailure,
+                            failureCode = remote.failureCode
                         )
-                        if (updated.status == WithdrawalStatus.SUCCESSFUL ||
-                            updated.status == WithdrawalStatus.FAILED ||
-                            updated.status == WithdrawalStatus.REVERSED
-                        ) {
-                            emitPayoutNotification(updated)
+                        if (res.isSuccess) {
+                            val (updated, entries) = res.getOrThrow()
+                            runInTransaction {
+                                dao.upsertWithdrawal(updated.toEntity())
+                                if (entries.isNotEmpty()) {
+                                    dao.insertLedgerEntriesIgnoreConflicts(entries.map { it.toEntity() })
+                                }
+                            }
+                            firestoreRepo.syncWithdrawal(updated)
+                            appendAuditLog(
+                                userId = updated.userId,
+                                actionType = "WITHDRAWAL_STATUS_${updated.status.name}",
+                                entityType = "WithdrawalRecord",
+                                entityId = updated.withdrawalId,
+                                summary = "Status ${item.status.name} -> ${updated.status.name}: ${updated.providerStatusMessage}"
+                            )
+                            if (updated.status == WithdrawalStatus.SUCCESSFUL ||
+                                updated.status == WithdrawalStatus.FAILED ||
+                                updated.status == WithdrawalStatus.REVERSED
+                            ) {
+                                emitPayoutNotification(updated)
+                            }
+                            updatedCount++
                         }
-                        updatedCount++
                     }
                 }
             }
+            Result.success("Reconciliation checked ${pending.size} pending payout(s); updated $updatedCount.")
         }
-        Result.success("Reconciliation checked ${pending.size} pending payout(s); updated $updatedCount.")
     }
 
     private fun emitPayoutNotification(record: WithdrawalRecord) {

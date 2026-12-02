@@ -20,6 +20,7 @@ import com.example.domain.marketplace.SupportTicketStatus
 import com.example.domain.marketplace.WithdrawalRecord
 import com.example.domain.marketplace.WithdrawalStatus
 import com.example.domain.rewards.ConsentRecord
+import com.example.domain.rewards.PersonalInfoFieldType
 import com.example.domain.rewards.RewardSubmission
 import com.example.domain.rewards.RewardVerificationState
 import com.google.firebase.Firebase
@@ -64,7 +65,9 @@ data class CloudRehydrationBundle(
     val withdrawals: List<WithdrawalRecord>,
     val ledgerEntries: List<LedgerEntry>,
     val auditLogs: List<AuditLogEntry>,
-    val supportTickets: List<SupportComplaintTicket>
+    val supportTickets: List<SupportComplaintTicket>,
+    val rewardSubmissions: List<RewardSubmission> = emptyList(),
+    val consentRecords: List<ConsentRecord> = emptyList()
 )
 
 data class AdminCloudSnapshot(
@@ -204,6 +207,10 @@ class FirestoreCustomerRepository(
                 .orderBy("createdAt", Query.Direction.DESCENDING).get().await()
             val ticketSnaps = db.collection("customers").document(uid).collection("support_tickets")
                 .orderBy("createdAt", Query.Direction.DESCENDING).get().await()
+            val rewardSnaps = db.collection("customers").document(uid).collection("reward_submissions")
+                .orderBy("createdAt", Query.Direction.DESCENDING).get().await()
+            val consentSnaps = db.collection("customers").document(uid).collection("consent_records")
+                .orderBy("createdAt", Query.Direction.DESCENDING).get().await()
 
             Result.success(
                 CloudRehydrationBundle(
@@ -213,7 +220,9 @@ class FirestoreCustomerRepository(
                     withdrawals = wdrSnaps.documents.mapNotNull { parseWithdrawal(it, uid) },
                     ledgerEntries = ledgerSnaps.documents.mapNotNull { parseLedgerEntry(it) },
                     auditLogs = auditSnaps.documents.mapNotNull { parseAuditLog(it, uid) },
-                    supportTickets = ticketSnaps.documents.mapNotNull { parseSupportTicket(it, uid) }
+                    supportTickets = ticketSnaps.documents.mapNotNull { parseSupportTicket(it, uid) },
+                    rewardSubmissions = rewardSnaps.documents.mapNotNull { parseRewardSubmission(it, uid) },
+                    consentRecords = consentSnaps.documents.mapNotNull { parseConsentRecord(it, uid) }
                 )
             )
         } catch (e: CancellationException) {
@@ -744,6 +753,56 @@ class FirestoreCustomerRepository(
             description = doc.getString("description") ?: "",
             status = SupportTicketStatus.entries.firstOrNull { it.name == statusRaw } ?: SupportTicketStatus.SUBMITTED,
             createdAtEpochMs = createdTs?.toDate()?.time ?: 0L
+        )
+    }
+
+    private fun parseRewardSubmission(doc: DocumentSnapshot, defaultUid: String): RewardSubmission? {
+        val createdTs = doc.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+        val updatedTs = doc.getTimestamp("updatedAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+        val stateRaw = doc.getString("verificationState") ?: RewardVerificationState.PENDING_VERIFICATION.name
+        return RewardSubmission(
+            submissionId = doc.id,
+            idempotencyKey = doc.getString("idempotencyKey") ?: doc.id,
+            userId = doc.getString("userId") ?: defaultUid,
+            campaignId = doc.getString("campaignId") ?: return null,
+            campaignTitle = doc.getString("campaignTitle") ?: "",
+            providerName = doc.getString("providerName") ?: "",
+            tierLabel = doc.getString("tierLabel") ?: "",
+            estimatedPaise = doc.getLong("estimatedPaise") ?: 0L,
+            verifiedFundedPaise = doc.getLong("verifiedFundedPaise") ?: 0L,
+            verificationState = RewardVerificationState.entries.firstOrNull { it.name == stateRaw }
+                ?: RewardVerificationState.PENDING_VERIFICATION,
+            answersSummary = doc.getString("answersSummary") ?: "Synced from Cloud",
+            qualityScore = (doc.getLong("qualityScore") ?: 0L).toInt(),
+            statusNote = doc.getString("statusNote") ?: "",
+            createdAtEpochMs = createdTs?.toDate()?.time ?: 0L,
+            updatedAtEpochMs = updatedTs?.toDate()?.time ?: 0L
+        )
+    }
+
+    private fun parseConsentRecord(doc: DocumentSnapshot, defaultUid: String): ConsentRecord? {
+        val createdTs = doc.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+        val updatedTs = doc.getTimestamp("updatedAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+        val fieldRaw = doc.getString("fieldType") ?: PersonalInfoFieldType.LANGUAGE_PREFERENCE.name
+        val field = PersonalInfoFieldType.entries.firstOrNull { it.name == fieldRaw }
+            ?: PersonalInfoFieldType.LANGUAGE_PREFERENCE
+        val granted = doc.getBoolean("consentGranted") ?: false
+        val updatedMs = updatedTs?.toDate()?.time ?: 0L
+        return ConsentRecord(
+            consentId = doc.id,
+            userId = doc.getString("userId") ?: defaultUid,
+            fieldType = field,
+            providedValue = "",
+            purposeExplanation = doc.getString("purposeExplanation") ?: field.whyRequested,
+            accessScope = doc.getString("accessScope") ?: field.whoCanAccess,
+            isAdultOrGuardianConfirmed = doc.getBoolean("isAdultOrGuardianConfirmed") ?: false,
+            consentGranted = granted,
+            anonymizationHash = doc.getString("anonymizationHash") ?: "",
+            qualityScore = (doc.getLong("qualityScore") ?: 0L).toInt(),
+            qualityFeedback = if (granted) "Active consent synced from Cloud." else "Consent paused / withdrawn.",
+            withdrawnAtEpochMs = if (granted) null else updatedMs,
+            createdAtEpochMs = createdTs?.toDate()?.time ?: 0L,
+            updatedAtEpochMs = updatedMs
         )
     }
 }

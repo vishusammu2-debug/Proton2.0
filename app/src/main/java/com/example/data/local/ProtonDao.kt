@@ -149,6 +149,9 @@ interface ProtonDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertLedgerEntries(entries: List<DoubleEntryLedgerEntity>)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertLedgerEntriesIgnoreConflicts(entries: List<DoubleEntryLedgerEntity>)
+
     // Support & Complaints
     @Query("SELECT * FROM support_complaints ORDER BY createdAtEpochMs DESC")
     fun observeSupportTickets(): Flow<List<SupportComplaintEntity>>

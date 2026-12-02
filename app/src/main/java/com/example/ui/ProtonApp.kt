@@ -447,7 +447,7 @@ fun ProtonApp(
                             )
                         }
                         composable(ProtonRoutes.DATA_REWARDS) {
-                            val activeUser by viewModel.activeUser.collectAsStateWithLifecycle()
+                            val activeUser by viewModel.effectiveUser.collectAsStateWithLifecycle()
                             val rewardsState by viewModel.aiDataRewardsUiState.collectAsStateWithLifecycle()
 
                             AiDataRewardsScreen(

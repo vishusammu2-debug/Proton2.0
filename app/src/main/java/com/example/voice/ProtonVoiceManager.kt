@@ -20,7 +20,20 @@ class ProtonVoiceManager(private val context: Context) {
     @Volatile
     private var ttsReady = false
     @Volatile
+    private var ttsInitializing = false
+    @Volatile
     private var onSpeechFinishedCallback: (() -> Unit)? = null
+
+    private data class PendingSpeech(
+        val text: String,
+        val language: SupportedLanguage,
+        val preferMaleVoice: Boolean,
+        val onFinished: () -> Unit,
+        val onStatus: (String) -> Unit
+    )
+
+    @Volatile
+    private var pendingSpeech: PendingSpeech? = null
 
     val isSpeechRecognitionAvailable: Boolean
         get() = SpeechRecognizer.isRecognitionAvailable(context)
@@ -30,26 +43,53 @@ class ProtonVoiceManager(private val context: Context) {
             onReady(ttsReady)
             return
         }
+        if (ttsInitializing) return
+        ttsInitializing = true
         try {
             val engine = TextToSpeech(context.applicationContext) { status ->
+                ttsInitializing = false
                 ttsReady = status == TextToSpeech.SUCCESS
                 onReady(ttsReady)
+                val queued = pendingSpeech
+                pendingSpeech = null
+                if (queued != null) {
+                    if (ttsReady) {
+                        speak(
+                            text = queued.text,
+                            language = queued.language,
+                            preferMaleVoice = queued.preferMaleVoice,
+                            onFinished = queued.onFinished,
+                            onStatus = queued.onStatus
+                        )
+                    } else {
+                        queued.onStatus("TTS engine unavailable — displaying text response.")
+                        queued.onFinished()
+                    }
+                }
             }
             engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {}
                 override fun onDone(utteranceId: String?) {
-                    onSpeechFinishedCallback?.invoke()
+                    val cb = onSpeechFinishedCallback
+                    onSpeechFinishedCallback = null
+                    cb?.invoke()
                 }
                 @Deprecated("Deprecated in Java")
                 override fun onError(utteranceId: String?) {
-                    onSpeechFinishedCallback?.invoke()
+                    val cb = onSpeechFinishedCallback
+                    onSpeechFinishedCallback = null
+                    cb?.invoke()
                 }
                 override fun onError(utteranceId: String?, errorCode: Int) {
-                    onSpeechFinishedCallback?.invoke()
+                    val cb = onSpeechFinishedCallback
+                    onSpeechFinishedCallback = null
+                    cb?.invoke()
                 }
             })
             textToSpeech = engine
         } catch (e: Exception) {
+            ttsInitializing = false
+            pendingSpeech = null
             if (com.example.BuildConfig.DEBUG) {
                 Log.w(TAG, "Unable to initialize TextToSpeech: ${e.message}")
             }
@@ -69,7 +109,12 @@ class ProtonVoiceManager(private val context: Context) {
             return
         }
         stopListening()
-        val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
+        val recognizer = try {
+            SpeechRecognizer.createSpeechRecognizer(context)
+        } catch (e: Exception) {
+            onError("Unable to start SpeechRecognizer: ${e.localizedMessage ?: "unavailable"}")
+            return
+        }
         speechRecognizer = recognizer
         var finalResultDelivered = false
 
@@ -83,6 +128,7 @@ class ProtonVoiceManager(private val context: Context) {
             override fun onError(error: Int) {
                 if (finalResultDelivered) return
                 finalResultDelivered = true
+                releaseRecognizer(recognizer)
                 val msg = when (error) {
                     SpeechRecognizer.ERROR_AUDIO -> "Microphone audio error"
                     SpeechRecognizer.ERROR_NO_MATCH -> "No speech matched. Please speak clearly."
@@ -97,6 +143,7 @@ class ProtonVoiceManager(private val context: Context) {
             override fun onResults(results: Bundle?) {
                 if (finalResultDelivered) return
                 finalResultDelivered = true
+                releaseRecognizer(recognizer)
                 val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 val raw = matches?.firstOrNull().orEmpty().trim()
                 val cleaned = stripWakePhrase(raw)
@@ -125,26 +172,41 @@ class ProtonVoiceManager(private val context: Context) {
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
         }
-        recognizer.startListening(intent)
+        try {
+            recognizer.startListening(intent)
+        } catch (e: Exception) {
+            releaseRecognizer(recognizer)
+            onError("Unable to listen for voice input: ${e.localizedMessage ?: "error"}")
+        }
+    }
+
+    private fun releaseRecognizer(target: SpeechRecognizer) {
+        if (speechRecognizer === target) {
+            speechRecognizer = null
+        }
+        try {
+            target.destroy()
+        } catch (_: Exception) {
+        }
     }
 
     fun stopListening() {
+        val current = speechRecognizer
+        speechRecognizer = null
         try {
-            speechRecognizer?.stopListening()
-            speechRecognizer?.destroy()
+            current?.stopListening()
+            current?.destroy()
         } catch (e: Exception) {
             if (com.example.BuildConfig.DEBUG) {
                 Log.w(TAG, "Stop listening error: ${e.message}")
             }
-        } finally {
-            speechRecognizer = null
         }
     }
 
     /**
      * Speaks [text] in the matching [language] locale and selects a male voice if available on the
      * device TTS engine (falling back cleanly to pitch tuning + text output if unavailable).
-     * Returns true if utterance playback started, false if unavailable/skipped.
+     * Returns true if utterance playback started or is queued during TTS warmup, false if unavailable/skipped.
      */
     fun speak(
         text: String,
@@ -153,21 +215,31 @@ class ProtonVoiceManager(private val context: Context) {
         onFinished: () -> Unit = {},
         onStatus: (String) -> Unit
     ): Boolean {
-        if (textToSpeech == null) {
-            initTts()
-        }
-        val tts = textToSpeech
-        if (!ttsReady || tts == null) {
-            onStatus("TTS engine unavailable — displaying text response.")
-            onFinished()
-            return false
-        }
-
         val cleanText = text
             .replace(Regex("\\[.*?]"), "")
             .trim()
             .take(900)
         if (cleanText.isBlank()) {
+            onFinished()
+            return false
+        }
+
+        if (textToSpeech == null || (!ttsReady && ttsInitializing)) {
+            pendingSpeech = PendingSpeech(
+                text = cleanText,
+                language = language,
+                preferMaleVoice = preferMaleVoice,
+                onFinished = onFinished,
+                onStatus = onStatus
+            )
+            if (textToSpeech == null) {
+                initTts()
+            }
+            return ttsInitializing || ttsReady
+        }
+        val tts = textToSpeech
+        if (!ttsReady || tts == null) {
+            onStatus("TTS engine unavailable — displaying text response.")
             onFinished()
             return false
         }
@@ -212,17 +284,20 @@ class ProtonVoiceManager(private val context: Context) {
     }
 
     fun stopSpeaking() {
+        pendingSpeech = null
         onSpeechFinishedCallback = null
         textToSpeech?.stop()
     }
 
     fun shutdown() {
         stopListening()
+        pendingSpeech = null
         onSpeechFinishedCallback = null
         textToSpeech?.stop()
         textToSpeech?.shutdown()
         textToSpeech = null
         ttsReady = false
+        ttsInitializing = false
     }
 
     private fun findMaleVoice(tts: TextToSpeech, targetLocale: Locale): Voice? {

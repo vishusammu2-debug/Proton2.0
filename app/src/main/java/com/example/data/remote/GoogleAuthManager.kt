@@ -8,12 +8,12 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
-import com.example.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
@@ -32,6 +32,18 @@ object GoogleAuthManager {
 
     private const val TAG = "Auth"
     const val BOOTSTRAPPED_ADMIN_EMAIL = "vishusammu2@gmail.com"
+
+    fun resolveWebClientId(context: Context): String? {
+        val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+        if (resId == 0) return null
+        return runCatching { context.getString(resId).trim().takeIf { it.isNotEmpty() } }.getOrNull()
+    }
+
+    private fun isFirebaseReady(context: Context): Boolean {
+        val appCtx = context.applicationContext
+        if (FirebaseApp.getApps(appCtx).isNotEmpty()) return true
+        return runCatching { FirebaseApp.initializeApp(appCtx) != null }.getOrDefault(false)
+    }
 
     fun authStateFlow(
         authProvider: () -> FirebaseAuth? = { runCatching { Firebase.auth }.getOrNull() }
@@ -62,14 +74,17 @@ object GoogleAuthManager {
         onUnauthenticated: () -> Unit,
         scope: CoroutineScope
     ) {
+        if (!isFirebaseReady(context)) {
+            onUnauthenticated()
+            return
+        }
         val existing = runCatching { Firebase.auth.currentUser }.getOrNull()
         if (existing != null) {
             onAuthSuccess(existing)
             return
         }
-        val clientId = try {
-            context.getString(R.string.default_web_client_id)
-        } catch (_: Exception) {
+        val clientId = resolveWebClientId(context)
+        if (clientId == null) {
             onUnauthenticated()
             return
         }
@@ -109,10 +124,13 @@ object GoogleAuthManager {
         scope: CoroutineScope,
         onAuthCancelled: () -> Unit = {}
     ) {
-        val clientId = try {
-            context.getString(R.string.default_web_client_id)
-        } catch (_: Exception) {
-            onAuthError("Google Sign-In configuration missing: default_web_client_id not found")
+        if (!isFirebaseReady(context)) {
+            onAuthError("Firebase is not configured yet (missing google-services.json).")
+            return
+        }
+        val clientId = resolveWebClientId(context)
+        if (clientId == null) {
+            onAuthError("Google Sign-In configuration missing: default_web_client_id not found (add google-services.json).")
             return
         }
         val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()

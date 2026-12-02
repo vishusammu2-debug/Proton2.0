@@ -221,9 +221,18 @@ class ProtonOverlayService : Service() {
     }
 
     private fun refreshCachedScreenMetrics() {
-        val metrics = resources.displayMetrics
-        cachedScreenW = metrics.widthPixels
-        cachedScreenH = metrics.heightPixels
+        val wm = windowManager ?: (getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.also {
+            windowManager = it
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && wm != null) {
+            val bounds = wm.currentWindowMetrics.bounds
+            cachedScreenW = bounds.width()
+            cachedScreenH = bounds.height()
+        } else {
+            val metrics = resources.displayMetrics
+            cachedScreenW = metrics.widthPixels
+            cachedScreenH = metrics.heightPixels
+        }
     }
 
     private fun registerSystemReceiver() {
@@ -315,6 +324,10 @@ class ProtonOverlayService : Service() {
             val view = Proton3DSphereView(this).apply {
                 contentDescription = getString(R.string.cd_neural_core)
                 setCoreState(coreState.value)
+                setAnimationsEnabled(animationsEnabled.value)
+                setReducedMotion(reducedMotion.value)
+                setPerformanceProfile(performanceProfile.value)
+                setAppInForeground(appInForeground.value)
 
                 var initialX = 0
                 var initialY = 0
@@ -644,7 +657,7 @@ class ProtonOverlayService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher_round)
+            .setSmallIcon(R.drawable.ic_proton_notification)
             .setContentTitle(getString(R.string.overlay_notification_title))
             .setContentText(getString(R.string.overlay_notification_text))
             .setOngoing(true)

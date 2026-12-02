@@ -316,18 +316,30 @@ service cloud.firestore {
 
         allow create: if isValidId(userId) && isValidId(submissionId) &&
                          isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'idempotencyKey', 'campaignId', 'campaignTitle', 'providerName', 'tierLabel', 'estimatedPaise', 'verifiedFundedPaise', 'verificationState', 'qualityScore', 'statusNote', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'idempotencyKey', 'campaignId', 'campaignTitle', 'providerName', 'tierLabel', 'estimatedPaise', 'verifiedFundedPaise', 'verificationState', 'qualityScore', 'statusNote', 'createdAt', 'updatedAt']) &&
                          incoming().userId == userId &&
-                         incoming().idempotencyKey is string && incoming().idempotencyKey.size() >= 4 &&
-                         incoming().campaignId is string && incoming().campaignId.size() >= 2 &&
+                         incoming().idempotencyKey is string && incoming().idempotencyKey.size() >= 4 && incoming().idempotencyKey.size() <= 128 &&
+                         incoming().campaignId is string && incoming().campaignId.size() >= 2 && incoming().campaignId.size() <= 128 &&
+                         incoming().campaignTitle is string && incoming().campaignTitle.size() <= 200 &&
+                         incoming().providerName is string && incoming().providerName.size() <= 160 &&
+                         incoming().tierLabel is string && incoming().tierLabel.size() <= 120 &&
+                         incoming().estimatedPaise is int && incoming().estimatedPaise >= 0 && incoming().estimatedPaise <= 1000000 &&
                          incoming().verifiedFundedPaise == 0 &&
                          incoming().verificationState == 'PENDING_VERIFICATION' &&
+                         incoming().qualityScore is int && incoming().qualityScore >= 0 && incoming().qualityScore <= 100 &&
+                         incoming().statusNote is string && incoming().statusNote.size() <= 400 &&
                          isValidTimestamp(incoming().createdAt) &&
                          isValidTimestamp(incoming().updatedAt);
 
         allow update: if isValidId(userId) && isValidId(submissionId) &&
                          isAdmin() &&
                          incoming().userId == existing().userId &&
-                         incoming().createdAt == existing().createdAt;
+                         incoming().idempotencyKey == existing().idempotencyKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().verifiedFundedPaise is int && incoming().verifiedFundedPaise >= 0 && incoming().verifiedFundedPaise <= 1000000 &&
+                         incoming().verificationState in ['PENDING_VERIFICATION', 'VERIFIED_FUNDED', 'REJECTED'] &&
+                         isValidTimestamp(incoming().updatedAt);
 
         allow delete: if false;
       }
@@ -339,16 +351,33 @@ service cloud.firestore {
 
         allow create: if isValidId(userId) && isValidId(consentId) &&
                          isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'fieldType', 'purposeExplanation', 'accessScope', 'isAdultOrGuardianConfirmed', 'consentGranted', 'anonymizationHash', 'qualityScore', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'fieldType', 'purposeExplanation', 'accessScope', 'isAdultOrGuardianConfirmed', 'consentGranted', 'anonymizationHash', 'qualityScore', 'createdAt', 'updatedAt']) &&
                          incoming().userId == userId &&
+                         incoming().fieldType is string && incoming().fieldType.size() >= 2 && incoming().fieldType.size() <= 80 &&
+                         incoming().purposeExplanation is string && incoming().purposeExplanation.size() <= 400 &&
+                         incoming().accessScope is string && incoming().accessScope.size() <= 400 &&
                          incoming().isAdultOrGuardianConfirmed == true &&
                          incoming().consentGranted is bool &&
+                         incoming().anonymizationHash is string && incoming().anonymizationHash.size() >= 6 && incoming().anonymizationHash.size() <= 128 &&
+                         incoming().qualityScore is int && incoming().qualityScore >= 0 && incoming().qualityScore <= 100 &&
                          isValidTimestamp(incoming().createdAt) &&
                          isValidTimestamp(incoming().updatedAt);
 
         allow update: if isValidId(userId) && isValidId(consentId) &&
                          (isOwner(userId) || isAdmin()) &&
                          incoming().userId == existing().userId &&
-                         incoming().createdAt == existing().createdAt;
+                         incoming().fieldType == existing().fieldType &&
+                         incoming().isAdultOrGuardianConfirmed == existing().isAdultOrGuardianConfirmed &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().consentGranted is bool &&
+                         incoming().anonymizationHash is string && incoming().anonymizationHash.size() >= 6 && incoming().anonymizationHash.size() <= 128 &&
+                         incoming().qualityScore is int && incoming().qualityScore >= 0 && incoming().qualityScore <= 100 &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         (
+                           isAdmin() ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['consentGranted', 'anonymizationHash', 'qualityScore', 'updatedAt'])
+                         );
 
         allow delete: if isValidId(userId) && isValidId(consentId) && (isOwner(userId) || isAdmin());
       }

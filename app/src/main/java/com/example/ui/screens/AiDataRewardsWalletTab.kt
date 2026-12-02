@@ -38,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -95,6 +96,12 @@ internal fun AiDataRewardsWalletTab(
     val ifscState = rememberTextFieldState()
     val upiIdState = rememberTextFieldState()
     val mobileState = rememberTextFieldState(initialText = activeUser?.phone.orEmpty())
+    LaunchedEffect(activeUser?.userId, activeUser?.phone) {
+        val phone = activeUser?.phone.orEmpty()
+        if (mobileState.text.isBlank() && phone.isNotBlank()) {
+            mobileState.edit { replace(0, length, phone) }
+        }
+    }
     var kycAttested by rememberSaveable { mutableStateOf(false) }
     var adultConfirmed by rememberSaveable { mutableStateOf(false) }
     var selectedDestId by rememberSaveable { mutableStateOf<String?>(null) }

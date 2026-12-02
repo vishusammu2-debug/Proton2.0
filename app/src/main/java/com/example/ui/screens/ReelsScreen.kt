@@ -169,7 +169,11 @@ private fun ReelPageCard(
                 lifecycleOwner.lifecycle.addObserver(observer)
                 onDispose {
                     lifecycleOwner.lifecycle.removeObserver(observer)
-                    videoViewRef?.stopPlayback()
+                    videoViewRef?.apply {
+                        setOnPreparedListener(null)
+                        setOnErrorListener(null)
+                        runCatching { stopPlayback() }
+                    }
                     videoViewRef = null
                 }
             }
@@ -180,7 +184,7 @@ private fun ReelPageCard(
                         setOnPreparedListener { mp ->
                             mp.isLooping = true
                             playbackError = null
-                            if (isPlaying) start()
+                            if (isPlaying && isActivePage) start()
                         }
                         setOnErrorListener { _, _, _ ->
                             playbackError = "Video unavailable offline or network unreachable."
@@ -190,8 +194,11 @@ private fun ReelPageCard(
                     }
                 },
                 update = { view ->
-                    if (isPlaying && !view.isPlaying) view.start()
-                    else if (!isPlaying && view.isPlaying) view.pause()
+                    if (isPlaying && isActivePage && !view.isPlaying) {
+                        view.start()
+                    } else if ((!isPlaying || !isActivePage) && view.isPlaying) {
+                        view.pause()
+                    }
                 },
                 modifier = Modifier.fillMaxSize()
             )

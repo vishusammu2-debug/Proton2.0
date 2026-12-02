@@ -303,6 +303,10 @@ class ProtonViewModel(application: Application) : AndroidViewModel(application) 
     val cloudUser: StateFlow<FirebaseUser?> = GoogleAuthManager.authStateFlow()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    val effectiveUser: StateFlow<LocalUserAccount?> = combine(activeUser, cloudUser) { local, fb ->
+        local ?: fb?.toFallbackLocalUser()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     val isAdminVerified: StateFlow<Boolean> = cloudUser
         .map { GoogleAuthManager.isVerifiedAdmin(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
@@ -330,57 +334,91 @@ class ProtonViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    @Suppress("UNCHECKED_CAST")
-    val aiDataRewardsUiState: StateFlow<AiDataRewardsUiState> = combine(
+    private data class RewardsInputPart1(
+        val user: LocalUserAccount?,
+        val meta: RewardsMetaState,
+        val submissions: List<RewardSubmission>,
+        val consents: List<ConsentRecord>,
+        val sales: List<com.example.domain.marketplace.DataSaleTransaction>
+    )
+
+    private data class RewardsInputPart2(
+        val destinations: List<PayoutDestination>,
+        val withdrawals: List<WithdrawalRecord>,
+        val ledger: List<LedgerEntry>,
+        val tickets: List<SupportComplaintTicket>,
+        val localAudits: List<AuditLogEntry>
+    )
+
+    private val rewardsPart1Flow = combine(
+        effectiveUser,
         _rewardsMeta,
         rewardsRepository.rewardSubmissions,
         rewardsRepository.personalConsents,
+        marketplaceRepository.dataSales
+    ) { user, meta, submissions, consents, sales ->
+        RewardsInputPart1(user, meta, submissions, consents, sales)
+    }
+
+    private val rewardsPart2Flow = combine(
         marketplaceRepository.payoutDestinations,
         marketplaceRepository.withdrawals,
         marketplaceRepository.ledgerEntries,
         marketplaceRepository.supportTickets,
-        marketplaceRepository.auditLogs,
+        marketplaceRepository.auditLogs
+    ) { destinations, withdrawals, ledger, tickets, localAudits ->
+        RewardsInputPart2(destinations, withdrawals, ledger, tickets, localAudits)
+    }
+
+    val aiDataRewardsUiState: StateFlow<AiDataRewardsUiState> = combine(
+        rewardsPart1Flow,
+        rewardsPart2Flow,
         cloudAuditLogsFlow
-    ) { values ->
-        val meta = values[0] as RewardsMetaState
-        val submissions = values[1] as List<RewardSubmission>
-        val consents = values[2] as List<ConsentRecord>
-        val destinations = values[3] as List<PayoutDestination>
-        val withdrawals = values[4] as List<WithdrawalRecord>
-        val ledger = values[5] as List<LedgerEntry>
-        val tickets = values[6] as List<SupportComplaintTicket>
-        val localAudits = values[7] as List<AuditLogEntry>
-        val cloudAudits = values[8] as List<AuditLogEntry>
-        val mergedAudits = (localAudits + cloudAudits)
+    ) { part1, part2, cloudAudits ->
+        val uid = part1.user?.userId
+        val scopedSubmissions = if (uid == null) emptyList() else part1.submissions.filter { it.userId == uid }
+        val scopedConsents = if (uid == null) emptyList() else part1.consents.filter { it.userId == uid }
+        val scopedSales = if (uid == null) emptyList() else part1.sales.filter { it.userId == uid }
+        val scopedDestinations = if (uid == null) emptyList() else part2.destinations.filter { it.userId == uid }
+        val scopedWithdrawals = if (uid == null) emptyList() else part2.withdrawals.filter { it.userId == uid }
+        val scopedTxRefs = (
+            scopedSubmissions.map { it.submissionId } +
+                scopedWithdrawals.map { it.withdrawalId } +
+                scopedSales.map { it.transactionId }
+            ).toSet()
+        val scopedLedger = if (uid == null) emptyList() else part2.ledger.filter { it.transactionRefId in scopedTxRefs }
+        val scopedTickets = if (uid == null) emptyList() else part2.tickets.filter { it.userId == uid }
+        val scopedLocalAudits = if (uid == null) emptyList() else part2.localAudits.filter { it.userId == uid }
+        val mergedAudits = (scopedLocalAudits + cloudAudits)
             .distinctBy { "${it.actionType}_${it.entityId}_${it.summary}" }
             .sortedByDescending { it.createdAtEpochMs }
 
         AiDataRewardsUiState(
-            isLoading = meta.isLoading,
-            backendConfigured = meta.backendConfigured,
-            statusNotice = meta.statusNotice,
+            isLoading = part1.meta.isLoading,
+            backendConfigured = part1.meta.backendConfigured,
+            statusNotice = part1.meta.statusNotice,
             campaigns = AiDataRewardsEngine.SAMPLE_CAMPAIGNS,
             carrierDirectory = AiDataRewardsEngine.OFFICIAL_CARRIER_DIRECTORY,
             allocationConfig = RewardAllocationConfig(),
-            submissions = submissions,
-            consents = consents,
-            connectivityCheck = meta.connectivityCheck,
-            payoutDestinations = destinations,
-            withdrawals = withdrawals,
-            ledgerEntries = ledger,
-            supportTickets = tickets,
+            submissions = scopedSubmissions,
+            consents = scopedConsents,
+            connectivityCheck = part1.meta.connectivityCheck,
+            payoutDestinations = scopedDestinations,
+            withdrawals = scopedWithdrawals,
+            ledgerEntries = scopedLedger,
+            supportTickets = scopedTickets,
             auditLogs = mergedAudits,
             walletSummary = AiDataRewardsEngine.computeRewardsWalletSummary(
-                submissions = submissions,
-                withdrawals = withdrawals,
-                consents = consents,
-                ledgerEntries = ledger
+                submissions = scopedSubmissions,
+                withdrawals = scopedWithdrawals,
+                consents = scopedConsents,
+                ledgerEntries = scopedLedger
             ),
             financialSeparation = AiDataRewardsEngine.computeFinancialSeparationSummary(
-                submissions = submissions,
-                withdrawals = withdrawals
+                submissions = scopedSubmissions,
+                withdrawals = scopedWithdrawals
             ),
-            actionFeedback = meta.feedback
+            actionFeedback = part1.meta.feedback
         )
     }.stateIn(
         scope = viewModelScope,
@@ -392,11 +430,12 @@ class ProtonViewModel(application: Application) : AndroidViewModel(application) 
         _adminLoading,
         _adminError,
         _adminSnapshot,
-        aiDataRewardsUiState
-    ) { loading, error, snapshot, rewardsState ->
+        aiDataRewardsUiState,
+        effectiveUser
+    ) { loading, error, snapshot, rewardsState, curUser ->
         val sales = snapshot?.allSales.orEmpty()
         val withdrawals = snapshot?.allWithdrawals ?: rewardsState.withdrawals
-        val customersCount = snapshot?.customers?.size ?: if (activeUser.value != null || cloudUser.value != null) 1 else 0
+        val customersCount = snapshot?.customers?.size ?: if (curUser != null) 1 else 0
         val auditCount = snapshot?.recentAuditLogs?.size ?: rewardsState.auditLogs.size
         AdminDashboardUiState(
             isLoading = loading,
@@ -1154,8 +1193,13 @@ class ProtonViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    private var lastUpiOrderAtMs: Long = 0L
+
     // UPI Payment Flow (Honest Merchant Verification Guard)
     fun initiateUpiPaymentCheck(context: Context, beneficiaryUpiId: String) {
+        val now = System.currentTimeMillis()
+        if (now - lastUpiOrderAtMs < 1500L) return
+        lastUpiOrderAtMs = now
         viewModelScope.launch {
             if (!com.example.data.local.PayoutVaultCrypto.isValidUpiVpa(beneficiaryUpiId)) {
                 _paymentFeedback.value = "Invalid UPI beneficiary identifier configured."
@@ -1218,26 +1262,25 @@ class ProtonViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     // PROTON AI Data Rewards
+    private fun FirebaseUser.toFallbackLocalUser() = LocalUserAccount(
+        userId = uid,
+        fullName = displayName?.takeIf { it.isNotBlank() } ?: "PROTON Cloud User",
+        email = email ?: "",
+        phone = phoneNumber ?: "",
+        passwordHash = "",
+        passwordSalt = "",
+        emailVerified = isEmailVerified,
+        phoneVerified = !phoneNumber.isNullOrBlank(),
+        verificationStatus = if (isEmailVerified) "GOOGLE_VERIFIED" else "GOOGLE_SIGNED_IN",
+        trialStartEpochMs = 0L,
+        trialExpiryEpochMs = 0L,
+        premiumActive = false,
+        premiumExpiryEpochMs = null,
+        createdAtEpochMs = System.currentTimeMillis()
+    )
+
     private fun effectiveRewardsUser(): LocalUserAccount? {
-        val local = activeUser.value
-        if (local != null) return local
-        val fb = cloudUser.value ?: return null
-        return LocalUserAccount(
-            userId = fb.uid,
-            fullName = fb.displayName?.takeIf { it.isNotBlank() } ?: "PROTON Cloud User",
-            email = fb.email ?: "",
-            phone = fb.phoneNumber ?: "",
-            passwordHash = "",
-            passwordSalt = "",
-            emailVerified = fb.isEmailVerified,
-            phoneVerified = !fb.phoneNumber.isNullOrBlank(),
-            verificationStatus = if (fb.isEmailVerified) "GOOGLE_VERIFIED" else "GOOGLE_SIGNED_IN",
-            trialStartEpochMs = 0L,
-            trialExpiryEpochMs = 0L,
-            premiumActive = false,
-            premiumExpiryEpochMs = null,
-            createdAtEpochMs = System.currentTimeMillis()
-        )
+        return effectiveUser.value ?: activeUser.value ?: cloudUser.value?.toFallbackLocalUser()
     }
 
     fun submitRewardSurvey(
@@ -1398,7 +1441,7 @@ class ProtonViewModel(application: Application) : AndroidViewModel(application) 
 
     fun reconcilePendingWithdrawals() {
         viewModelScope.launch {
-            val res = marketplaceRepository.reconcilePendingWithdrawals()
+            val res = marketplaceRepository.reconcilePendingWithdrawals(effectiveRewardsUser()?.userId)
             _rewardsMeta.value = _rewardsMeta.value.copy(
                 feedback = res.fold(onSuccess = { it }, onFailure = { it.message ?: "Reconciliation unavailable." })
             )

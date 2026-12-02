@@ -31,6 +31,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
@@ -42,6 +44,8 @@ class ProtonRepository(
         dao = ProtonDatabase.getInstance(context).protonDao(),
         prefs = ProtonPreferences(context)
     )
+
+    private val paperTradeMutex = Mutex()
 
     val settings: Flow<ProtonSettingsState> = prefs.settings
 
@@ -191,17 +195,24 @@ class ProtonRepository(
         side: String,
         quantity: Int,
         price: Double
-    ): Result<String> {
-        if (quantity <= 0 || price <= 0.0) {
-            return Result.failure(IllegalArgumentException("Quantity and price must be positive."))
+    ): Result<String> = paperTradeMutex.withLock {
+        val normalizedSide = side.trim().uppercase()
+        if (normalizedSide != "BUY" && normalizedSide != "SELL") {
+            return@withLock Result.failure(IllegalArgumentException("Order side must be BUY or SELL."))
+        }
+        if (quantity <= 0 || !price.isFinite() || price <= 0.0) {
+            return@withLock Result.failure(IllegalArgumentException("Quantity and price must be positive."))
+        }
+        val orderValue = quantity.toDouble() * price
+        if (!orderValue.isFinite() || orderValue <= 0.0) {
+            return@withLock Result.failure(IllegalArgumentException("Order total exceeds valid bounds."))
         }
         val currentCash = prefs.settings.first().paperCashBalance
         val existing = dao.observePaperPositions().first().firstOrNull { it.symbol == symbol }
-        val orderValue = quantity * price
 
-        if (side == "BUY") {
+        if (normalizedSide == "BUY") {
             if (orderValue > currentCash) {
-                return Result.failure(IllegalStateException("Insufficient virtual balance (₹${"%.2f".format(currentCash)})."))
+                return@withLock Result.failure(IllegalStateException("Insufficient virtual balance (₹${"%.2f".format(currentCash)})."))
             }
             val newQty = (existing?.quantity ?: 0) + quantity
             val newAvg = if (existing == null) price else {
@@ -211,7 +222,7 @@ class ProtonRepository(
             prefs.setPaperCashBalance(currentCash - orderValue)
         } else {
             if (existing == null || existing.quantity < quantity) {
-                return Result.failure(IllegalStateException("Insufficient virtual shares of $symbol to sell."))
+                return@withLock Result.failure(IllegalStateException("Insufficient virtual shares of $symbol to sell."))
             }
             val remaining = existing.quantity - quantity
             if (remaining == 0) dao.deletePaperPosition(symbol)
@@ -222,16 +233,16 @@ class ProtonRepository(
         dao.insertPaperOrder(
             PaperOrderEntity(
                 symbol = symbol,
-                side = side,
+                side = normalizedSide,
                 quantity = quantity,
                 executionPrice = price,
                 timestampMs = System.currentTimeMillis()
             )
         )
-        return Result.success("Virtual $side order executed: $quantity × $symbol @ ₹${"%.2f".format(price)}")
+        Result.success("Virtual $normalizedSide order executed: $quantity × $symbol @ ₹${"%.2f".format(price)}")
     }
 
-    suspend fun resetPaperPortfolio() {
+    suspend fun resetPaperPortfolio() = paperTradeMutex.withLock {
         dao.clearPaperPositions()
         dao.clearPaperOrders()
         prefs.setPaperCashBalance(100_000.0)
